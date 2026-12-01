@@ -4,12 +4,12 @@ const { User } = require("../models/associations");
 // POST /user
 const addUser = async (req, res) => {
   try {
-    const { fullName, email, password, currency } = req.body;
+    const { username, email, password, currency } = req.body;
 
-    if (!fullName || !email || !password) {
+    if (!username || !email || !password) {
       return res
         .status(400)
-        .json({ success: false, message: "Please provide fullName, email, and password." });
+        .json({ success: false, message: "Please provide username, email, and password." });
     }
 
     const existingUser = await User.findOne({ where: { email } });
@@ -20,7 +20,7 @@ const addUser = async (req, res) => {
     }
 
     const user = await User.create({
-      fullName,
+      username,
       email,
       password,
       currency: currency || "INR",
@@ -41,7 +41,7 @@ const addUser = async (req, res) => {
 const getUsers = async (req, res) => {
   try {
     const users = await User.findAll({
-      attributes: ["id", "fullName", "email", "currency", "createdAt"],
+      attributes: ["id", "username", "email", "currency", "createdAt"],
       order: [["id", "ASC"]],
     });
     res.status(200).json({ success: true, users });
