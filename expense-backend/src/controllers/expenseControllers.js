@@ -41,7 +41,7 @@ const getExpenses = async (req, res) => {
 
     const expenses = await Expense.findAll({
       where: { userId },
-      include: [{ model: User, attributes: ["fullName", "currency"] }],
+      include: [{ model: User, attributes: ["username", "currency"] }],
       order: [["date", "DESC"], ["createdAt", "DESC"]],
     });
 
