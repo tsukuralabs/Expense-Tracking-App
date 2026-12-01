@@ -61,4 +61,62 @@ const signup = async (req, res) => {
   }
 };
 
-module.exports = { signup };
+const login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    // 1. Validate email & password
+    if (!email || !password) {
+      return res.status(400).json({
+        success: false,
+        message: "Email and password are required",
+      });
+    }
+
+    const normalizedEmail = email.toLowerCase().trim();
+
+    // 2. Find user by email
+    const user = await User.findOne({
+      where: { email: normalizedEmail },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // 3. Compare provided password with stored hash
+    const isPasswordValid = await bcrypt.compare(password, user.password);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        success: false,
+        message: "User not authorized",
+      });
+    }
+
+    // 4. Update isLoggedIn status in MySQL
+    await user.update({ isLoggedIn: true });
+
+    return res.status(200).json({
+      success: true,
+      message: "User logged in successfully.",
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        isLoggedIn: user.isLoggedIn,
+      },
+    });
+  } catch (err) {
+    console.error("Login Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error during login.",
+    });
+  }
+};
+
+module.exports = { signup, login };
