@@ -16,6 +16,12 @@ export const signupUser = async (userData) => {
   return response.data;
 }
 
+export const loginUser = async (userData) => {
+  const response = await api.post("/login", userData);
+  console.log('Login user response', response.data);
+  return response.data;
+}
+
 // Add a new expense (POST /expense)
 export const addExpense = async (expenseData) => {
   const response = await api.post("/expense", expenseData);

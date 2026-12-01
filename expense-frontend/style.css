@@ -741,3 +741,40 @@ body {
     padding: 25px 20px;
   }
 }
+
+
+/* AUTHENTICATION TOGGLE */
+
+.auth-toggle {
+  text-align: center;
+  margin-top: 22px;
+  margin-bottom: 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.auth-toggle button {
+  border: none;
+  background: transparent;
+  color: var(--primary);
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 3px;
+}
+
+.auth-toggle button:hover {
+  color: var(--primary-dark);
+  text-decoration: underline;
+}
+
+#signupSection h3,
+#loginSection h3 {
+  font-weight: 700;
+  margin-top: 20px;
+  margin-bottom: 5px;
+}
+
+#signupSection,
+#loginSection {
+  width: 100%;
+}
