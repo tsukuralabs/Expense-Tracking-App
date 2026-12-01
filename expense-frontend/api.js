@@ -9,6 +9,13 @@ const api = axios.create({
   },
 });
 
+// Authenticate the user
+export const signupUser = async (userData) => {
+  const response = await api.post("/signup", userData);
+  console.log('Signup user response', response.data);
+  return response.data;
+}
+
 // Add a new expense (POST /expense)
 export const addExpense = async (expenseData) => {
   const response = await api.post("/expense", expenseData);
