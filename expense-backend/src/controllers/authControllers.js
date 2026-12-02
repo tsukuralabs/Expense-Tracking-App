@@ -119,4 +119,57 @@ const login = async (req, res) => {
   }
 };
 
-module.exports = { signup, login };
+const logout = async (req, res) => {
+  try {
+    const { id } = req.body;
+
+    // Validate the user ID
+    if (!id) {
+      return res.status(400).json({
+        success: false,
+        message: "User ID is required",
+      });
+    }
+
+    // Find the user in MySQL by primary key
+    const user = await User.findByPk(id);
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    // Check if the user is already logged out
+    if (!user.isLoggedIn) {
+      return res.status(400).json({
+        success: false,
+        message: "User is already logged out",
+      });
+    }
+
+    // Update isLoggedIn status in MySQL
+    await user.update({ isLoggedIn: false });
+
+    return res.status(200).json({
+      success: true,
+      message: "User logged out successfully.",
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        isLoggedIn: user.isLoggedIn,
+      },
+    });
+  } catch (err) {
+    console.error("Logout Error:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Internal server error during logout.",
+    });
+  }
+};
+
+
+module.exports = { signup, login, logout };
