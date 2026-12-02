@@ -1,7 +1,7 @@
 const { Expense, User } = require("../models/associations");
 
 // Add a new expense
-// POST /api/expenses
+// POST /expenses
 const addExpense = async (req, res) => {
   try {
     const { amount, description, category, date } = req.body;
@@ -30,7 +30,7 @@ const addExpense = async (req, res) => {
 };
 
 // Get all old expenses for the user (on page refresh)
-// GET /api/expenses?userId=1
+// GET /expenses?userId=1
 const getExpenses = async (req, res) => {
   try {
     const userId = req.user ? req.user.id : req.query.userId;
@@ -52,7 +52,7 @@ const getExpenses = async (req, res) => {
 };
 
 // Edit / Update an existing expense
-// PUT /api/expenses/:id
+// PUT /expenses/:id
 const updateExpense = async (req, res) => {
   try {
     const { id } = req.params;
@@ -84,7 +84,7 @@ const updateExpense = async (req, res) => {
 };
 
 // Delete an expense
-// DELETE /api/expenses/:id?userId=1
+// DELETE /expenses/:id?userId=1
 const deleteExpense = async (req, res) => {
   try {
     const { id } = req.params;
