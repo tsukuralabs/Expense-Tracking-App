@@ -3,9 +3,11 @@ import { Header } from "./components/Header.js";
 import { ExpenseOverview } from "./components/ExpenseOverview.js";
 import { ExpenseList } from "./components/ExpenseList.js";
 import { ExpenseModal } from "./components/ExpenseModal.js";
+import { Checkout } from "./components/Checkout.js";
+import { PaymentStatus } from "./components/PaymentStatus.js";
 
 export function Dashboard() {
-  return `
+    return `
         <div id="expenseSection" class="dashboard d-none">
             <!-- SIDEBAR -->
             ${Sidebar()}
@@ -39,6 +41,12 @@ export function Dashboard() {
 
             <!-- EXPENSE MODAL -->
             ${ExpenseModal()}
+
+            <!-- PREMIUM CHECKOUT MODAL -->
+            ${Checkout()}
         </div>
+
+        <!-- PAYMENT STATUS MODAL -->
+        ${PaymentStatus()}
     `;
 }

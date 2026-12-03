@@ -1,12 +1,50 @@
 // Shared application state
 export const state = {
   userId: Number(localStorage.getItem("userId")) || null,
+  username: localStorage.getItem("username") || "",
+  isPremium: localStorage.getItem("isPremium") === "true",
   editingExpenseId: null,
   expenses: [],
   currentPeriod: "daily",
   selectedDate: new Date(),
   isSubmitting: false,
 };
+
+export function setUserSession({ id, username, isPremium } = {}) {
+  if (id !== undefined) {
+    state.userId = id ? Number(id) : null;
+    if (state.userId) {
+      localStorage.setItem("userId", state.userId);
+    } else {
+      localStorage.removeItem("userId");
+    }
+  }
+
+  if (username !== undefined) {
+    state.username = String(username || "").trim();
+    if (state.username) {
+      localStorage.setItem("username", state.username);
+    } else {
+      localStorage.removeItem("username");
+    }
+  }
+
+  if (isPremium !== undefined) {
+    state.isPremium = Boolean(isPremium);
+    localStorage.setItem("isPremium", String(state.isPremium));
+  }
+}
+
+export function clearUserSession() {
+  state.userId = null;
+  state.username = "";
+  state.isPremium = false;
+  state.expenses = [];
+  state.editingExpenseId = null;
+  localStorage.removeItem("userId");
+  localStorage.removeItem("username");
+  localStorage.removeItem("isPremium");
+}
 
 // Authentication / Dashboard view switching
 export function showAuthSection() {

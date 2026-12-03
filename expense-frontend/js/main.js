@@ -1,9 +1,13 @@
+import { getUserById } from "../api.js";
 import { Auth } from "../auth/Auth.js";
 import { initSignup } from "../auth/Signup.js";
 import { initLogin } from "../auth/Login.js";
 import { Dashboard } from "../Expenses/dashboard.js";
 import { initSidebar } from "../Expenses/components/Sidebar.js";
-import { initHeader } from "../Expenses/components/Header.js";
+import { initHeader, updateUserHeader } from "../Expenses/components/Header.js";
+import { initBuyPremium } from "../Expenses/components/BuyPremium.js";
+import { initCheckout } from "../Expenses/components/Checkout.js";
+import { initPaymentStatus } from "../Expenses/components/PaymentStatus.js";
 import {
   initExpenseOverview,
   updateDateDisplay,
@@ -15,6 +19,7 @@ import {
 import { initExpenseModal } from "../Expenses/components/ExpenseModal.js";
 import {
   state,
+  setUserSession,
   showAuthSection,
   showSignupForm,
   showExpenseTracker,
@@ -32,6 +37,9 @@ async function initializeApp() {
   initLogin();
   initSidebar();
   initHeader();
+  initBuyPremium();
+  initCheckout();
+  initPaymentStatus();
   initExpenseOverview();
   initExpenseList();
   initExpenseModal();
@@ -41,6 +49,18 @@ async function initializeApp() {
 
   if (state.userId) {
     showExpenseTracker();
+    try {
+      const userData = await getUserById(state.userId);
+      if (userData?.success && userData.user) {
+        setUserSession({
+          username: userData.user.username,
+          isPremium: Boolean(userData.user.isPremium),
+        });
+        updateUserHeader();
+      }
+    } catch (error) {
+      console.error("Failed to fetch user profile:", error);
+    }
     await loadExpenses();
   } else {
     showAuthSection();

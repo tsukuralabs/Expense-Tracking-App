@@ -58,6 +58,7 @@ const signup = async (req, res) => {
         id: newUser.id,
         username: newUser.username,
         email: newUser.email,
+        isPremium: Boolean(newUser.isPremium),
       },
     });
   } catch (err) {
@@ -119,6 +120,7 @@ const login = async (req, res) => {
         username: user.username,
         email: user.email,
         isLoggedIn: user.isLoggedIn,
+        isPremium: Boolean(user.isPremium),
       },
     });
   } catch (err) {
@@ -171,6 +173,7 @@ const logout = async (req, res) => {
         username: user.username,
         email: user.email,
         isLoggedIn: user.isLoggedIn,
+        isPremium: Boolean(user.isPremium),
       },
     });
   } catch (err) {

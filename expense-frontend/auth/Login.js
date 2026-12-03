@@ -1,6 +1,12 @@
 import { loginUser } from "../api.js";
-import { state, showExpenseTracker, showSignupForm } from "../js/script.js";
+import {
+    state,
+    setUserSession,
+    showExpenseTracker,
+    showSignupForm,
+} from "../js/script.js";
 import { loadExpenses } from "../Expenses/components/ExpenseList.js";
+import { updateUserHeader } from "../Expenses/components/Header.js";
 
 export function Login() {
     return `
@@ -93,8 +99,12 @@ export function initLogin() {
             const data = await loginUser(loginData);
 
             if (data.success && data.user) {
-                state.userId = data.user.id;
-                localStorage.setItem("userId", state.userId);
+                setUserSession({
+                    id: data.user.id,
+                    username: data.user.username,
+                    isPremium: Boolean(data.user.isPremium),
+                });
+                updateUserHeader();
 
                 loginForm.reset();
                 showExpenseTracker();

@@ -1,10 +1,11 @@
 import {
-    state,
+    clearUserSession,
     formatCurrency,
     showAuthSection,
     showLoginForm,
 } from "../../js/script.js";
 import { resetForm } from "./ExpenseModal.js";
+import { updateUserHeader } from "./Header.js";
 
 export function Sidebar() {
     return `
@@ -61,10 +62,8 @@ export function initSidebar() {
         if (!confirmed) return;
 
         // Clear user session
-        localStorage.removeItem("userId");
-        state.userId = null;
-        state.expenses = [];
-        state.editingExpenseId = null;
+        clearUserSession();
+        updateUserHeader();
 
         // Reset forms
         document.getElementById("signupForm").reset();

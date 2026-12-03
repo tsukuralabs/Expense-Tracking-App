@@ -41,7 +41,7 @@ const addUser = async (req, res) => {
 const getUsers = async (req, res) => {
   try {
     const users = await User.findAll({
-      attributes: ["id", "username", "email", "currency", "createdAt"],
+      attributes: ["id", "username", "email", "currency", "isPremium", "createdAt"],
       order: [["id", "ASC"]],
     });
     res.status(200).json({ success: true, users });
@@ -50,7 +50,26 @@ const getUsers = async (req, res) => {
   }
 };
 
+// Get a single user by ID
+// GET /user/:id
+const getUserById = async (req, res) => {
+  try {
+    const user = await User.findByPk(req.params.id, {
+      attributes: ["id", "username", "email", "currency", "isPremium", "createdAt"],
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found." });
+    }
+
+    res.status(200).json({ success: true, user });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Server error", error: error.message });
+  }
+};
+
 module.exports = {
   addUser,
   getUsers,
+  getUserById,
 };
