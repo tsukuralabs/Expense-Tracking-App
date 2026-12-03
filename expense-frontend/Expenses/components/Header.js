@@ -1,6 +1,49 @@
 import { renderExpenses } from "./ExpenseList.js";
+import { BuyPremium, updateBuyPremiumUI } from "./BuyPremium.js";
+import { state } from "../../js/script.js";
+
+/**
+ * Extract the first alphabet character from a username for the profile avatar.
+ */
+export function getProfileInitial(username) {
+  const trimmed = String(username || "").trim();
+  if (!trimmed) return "U";
+
+  const firstAlphabet = trimmed.match(/[a-zA-Z]/);
+  return (firstAlphabet ? firstAlphabet[0] : trimmed[0]).toUpperCase();
+}
+
+/**
+ * Sync header profile initial, golden pro ring/badge, and Buy Premium button.
+ */
+export function updateUserHeader() {
+  const profileWrapper = document.getElementById("profileWrapper");
+  const profileAvatar = document.getElementById("profileAvatar");
+  const proBadge = document.getElementById("proBadge");
+
+  const initial = getProfileInitial(state.username);
+  const isPremium = Boolean(state.isPremium);
+
+  if (profileAvatar) {
+    profileAvatar.textContent = initial;
+    profileAvatar.title = state.username ? state.username : "User";
+  }
+
+  if (profileWrapper) {
+    profileWrapper.classList.toggle("is-premium", isPremium);
+  }
+
+  if (proBadge) {
+    proBadge.classList.toggle("d-none", !isPremium);
+  }
+
+  updateBuyPremiumUI(isPremium);
+}
 
 export function Header() {
+  const initial = getProfileInitial(state.username);
+  const isPremium = Boolean(state.isPremium);
+
   return `
         <header class="top-header">
 
@@ -16,6 +59,8 @@ export function Header() {
 
             <div class="header-actions">
 
+                ${BuyPremium()}
+
                 <button class="header-icon" aria-label="Notifications">
                     <i class="bi bi-bell"></i>
                 </button>
@@ -28,7 +73,10 @@ export function Header() {
                     <i class="bi bi-search"></i>
                 </button>
 
-                <div class="profile-avatar">R</div>
+                <div class="profile-wrapper${isPremium ? " is-premium" : ""}" id="profileWrapper">
+                    <div class="profile-avatar" id="profileAvatar">${initial}</div>
+                    <span class="pro-badge${isPremium ? "" : " d-none"}" id="proBadge">pro</span>
+                </div>
 
             </div>
 
@@ -42,6 +90,8 @@ export function initHeader() {
   const searchBtn = document.getElementById("searchBtn");
   const searchWrapper = document.getElementById("searchWrapper");
   const expenseSearch = document.getElementById("expenseSearch");
+
+  updateUserHeader();
 
   menuBtn.addEventListener("click", () => {
     sidebar.classList.toggle("mobile-open");

@@ -1,10 +1,12 @@
 import { getExpenses, deleteExpense } from "../../api.js";
 import {
   state,
+  setUserSession,
   formatCurrency,
   getFilteredExpenses,
 } from "../../js/script.js";
 import { editExpense } from "./ExpenseModal.js";
+import { updateUserHeader } from "./Header.js";
 
 export function ExpenseList() {
   return `
@@ -49,7 +51,20 @@ export async function loadExpenses() {
 
   try {
     const data = await getExpenses(state.userId);
+    console.log('data with state.userId', data);
+    console.log('state logged in', state);
     state.expenses = data.expenses || [];
+    const embeddedUser = state.expenses[0]?.User;
+    if (embeddedUser) {
+      setUserSession({
+        username: embeddedUser.username ?? state.username,
+        isPremium:
+          embeddedUser.isPremium !== undefined
+            ? embeddedUser.isPremium
+            : state.isPremium,
+      });
+      updateUserHeader();
+    }
     renderExpenses();
   } catch (error) {
     console.error("Failed to fetch expenses:", error);
@@ -221,11 +236,10 @@ export function renderExpenses() {
         </strong>
 
         <p class="mb-0 mt-2">
-          ${
-            searchValue
-              ? "Try searching with another keyword."
-              : "Add your first expense to get started."
-          }
+          ${searchValue
+        ? "Try searching with another keyword."
+        : "Add your first expense to get started."
+      }
         </p>
 
       </li>

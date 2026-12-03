@@ -52,4 +52,22 @@ export const deleteExpense = async (id, userId) => {
   return response.data;
 };
 
+// Initiate payment order (POST /payment/initiate)
+export const initiatePayment = async (paymentData) => {
+  const response = await api.post("/payment/initiate", paymentData);
+  return response.data;
+};
+
+// Get user profile by ID (GET /user/:id)
+export const getUserById = async (userId) => {
+  const response = await api.get(`/user/${userId}`);
+  return response.data;
+};
+
+// Verify payment order status (GET /payment/verify/:orderId)
+export const verifyPayment = async (orderId) => {
+  const response = await api.get(`/payment/verify/${orderId}`);
+  return response.data;
+};
+
 export default api;
