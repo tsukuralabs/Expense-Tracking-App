@@ -1,6 +1,11 @@
 const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
 const { Op } = require("sequelize");
 const User = require("../models/userModels");
+
+const generateToken = (id) => {
+  return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
+};
 
 const signup = async (req, res) => {
   try {
@@ -42,10 +47,13 @@ const signup = async (req, res) => {
       password: hashedPassword,
     });
 
+    const token = generateToken(newUser.id);
+
     // 4. Use 'newUser.id' instead of '_id'
     return res.status(201).json({
       success: true,
       message: "User registered successfully.",
+      token,
       user: {
         id: newUser.id,
         username: newUser.username,
@@ -100,9 +108,12 @@ const login = async (req, res) => {
     // 4. Update isLoggedIn status in MySQL
     await user.update({ isLoggedIn: true });
 
+    const token = generateToken(user.id);
+
     return res.status(200).json({
       success: true,
       message: "User logged in successfully.",
+      token,
       user: {
         id: user.id,
         username: user.username,
