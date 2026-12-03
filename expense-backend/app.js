@@ -7,7 +7,11 @@ const authRouter = require('./src/routes/authRoutes');
 const app = express();
 
 app.use(cors());
+
+const cookieParser = require("cookie-parser");
+
 app.use(express.json());
+app.use(cookieParser());
 
 app.get("/", (req, res) => {
     res.json({ message: "Welcome to Expense Tracker API!", success: true });

@@ -12,7 +12,7 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log("Database connected successfully!");
 
-    await sequelize.sync({ alter: true });
+    await sequelize.sync();
     console.log("Database synced successfully!");
 
     app.listen(PORT, () => {
