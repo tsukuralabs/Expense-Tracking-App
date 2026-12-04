@@ -1,37 +1,19 @@
-const { Sequelize } = require("sequelize");
 const User = require("../models/userModels");
-const Expense = require("../models/expenseModels");
 
-const getLeaderboard = async (req, res) => {
+const getUserLeaderboard = async (req, res) => {
   try {
     // 1. Define the aggregation logic
     const leaderboard = await User.findAll({
       attributes: [
         "id",
         "username",
-        [
-          Sequelize.fn(
-            "COALESCE",
-            Sequelize.fn("SUM", Sequelize.col("Expenses.amount")),
-            0,
-          ),
-          'total_spent',
-        ],
+        "totalExpense",
       ],
-      include: [
-        {
-          model: Expense,
-          attributes: [],
-          required: false, // LEFT JOIN: keep users with 0 expense
-        },
-      ],
-      group: ["User.id", "User.username"],
       order: [
-        [Sequelize.literal("total_spent"), "DESC"],
+        ["totalExpense", "DESC"],
         ["username", "ASC"],
       ],
       limit: 10,
-      subQuery: false, // Prevents Sequelize from putting LIMIT in a subquery before JOIN/GROUP BY
       raw: true, // for simple lightweight JS
     });
 
@@ -56,5 +38,5 @@ const getLeaderboard = async (req, res) => {
 };
 
 module.exports = {
-  getLeaderboard,
+  getUserLeaderboard,
 };

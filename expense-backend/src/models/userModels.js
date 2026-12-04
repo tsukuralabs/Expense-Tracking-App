@@ -34,6 +34,11 @@ const User = sequelize.define(
       allowNull: false,
       defaultValue: "INR",
     },
+    totalExpense: {
+      type: DataTypes.DECIMAL(12, 2),
+      allowNull: false,
+      defaultValue: 0,
+    },
     isLoggedIn: {
       type: DataTypes.BOOLEAN,
       allowNull: false,
@@ -43,7 +48,7 @@ const User = sequelize.define(
       type: DataTypes.BOOLEAN,
       allowNull: false,
       defaultValue: false,
-    }
+    },
   },
   {
     tableName: "users",
