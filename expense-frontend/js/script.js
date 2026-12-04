@@ -120,3 +120,12 @@ export function formatCurrency(amount) {
     maximumFractionDigits: 2,
   }).format(Number(amount) || 0);
 }
+
+// Extract the first alphabet character from a username for profile avatars
+export function getProfileInitial(username) {
+  const trimmed = String(username || "").trim();
+  if (!trimmed) return "U";
+
+  const firstAlphabet = trimmed.match(/[a-zA-Z]/);
+  return (firstAlphabet ? firstAlphabet[0] : trimmed[0]).toUpperCase();
+}

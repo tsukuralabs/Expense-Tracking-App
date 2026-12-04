@@ -4,7 +4,7 @@ const { addUser, getUsers, getUserById } = require("../controllers/userControlle
 
 router.post("/user", addUser);
 router.get("/users", getUsers);
-router.get("/user", getUsers);
+router.get("/users", getUsers);
 router.get("/user/:id", getUserById);
 
 module.exports = router;

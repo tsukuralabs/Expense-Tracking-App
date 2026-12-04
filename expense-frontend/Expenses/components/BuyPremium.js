@@ -16,13 +16,20 @@ export function BuyPremium() {
 }
 
 /**
- * Show or hide the Buy Premium button based on premium status.
+ * Show or hide the Buy Premium button and premium headline based on premium status.
  */
 export function updateBuyPremiumUI(isPremium = state.isPremium) {
+  const premium = Boolean(isPremium);
   const buyPremiumBtn = document.getElementById("buyPremiumBtn");
-  if (!buyPremiumBtn) return;
+  const premiumHeadline = document.getElementById("premiumHeadline");
 
-  buyPremiumBtn.classList.toggle("d-none", Boolean(isPremium));
+  if (buyPremiumBtn) {
+    buyPremiumBtn.classList.toggle("d-none", premium);
+  }
+
+  if (premiumHeadline) {
+    premiumHeadline.classList.toggle("d-none", !premium);
+  }
 }
 
 /**

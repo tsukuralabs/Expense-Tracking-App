@@ -1,4 +1,5 @@
 import {
+    state,
     clearUserSession,
     formatCurrency,
     showAuthSection,
@@ -6,6 +7,11 @@ import {
 } from "../../js/script.js";
 import { resetForm } from "./ExpenseModal.js";
 import { updateUserHeader } from "./Header.js";
+import {
+    showExpensesView,
+    showLeaderboardView,
+    resetLeaderboard,
+} from "./leaderboard.js";
 
 export function Sidebar() {
     return `
@@ -18,9 +24,14 @@ export function Sidebar() {
 
             <nav class="sidebar-nav">
 
-                <a href="#" class="nav-link active">
+                <a href="#" class="nav-link active" id="expensesNavBtn">
                     <i class="bi bi-house-door"></i>
                     <span>Expenses</span>
+                </a>
+
+                <a href="#" class="nav-link${state.isPremium ? "" : " d-none"}" id="leaderboardBtn">
+                    <i class="bi bi-trophy"></i>
+                    <span>Leaderboard</span>
                 </a>
 
                 <a href="#" class="nav-link" id="settingsBtn">
@@ -42,6 +53,8 @@ export function Sidebar() {
 export function initSidebar() {
     const sidebar = document.getElementById("sidebar");
     const menuBtn = document.getElementById("menuBtn");
+    const expensesNavBtn = document.getElementById("expensesNavBtn");
+    const leaderboardBtn = document.getElementById("leaderboardBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const settingsBtn = document.getElementById("settingsBtn");
 
@@ -79,10 +92,24 @@ export function initSidebar() {
         document.getElementById("expenseList").innerHTML = "";
         document.getElementById("totalExpense").textContent = formatCurrency(0);
         document.getElementById("expenseCount").textContent = "0 Transactions";
+        resetLeaderboard();
 
         // Return to login screen
         showAuthSection();
         showLoginForm();
+    });
+
+    expensesNavBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        sidebar.classList.remove("mobile-open");
+        showExpensesView();
+    });
+
+    leaderboardBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (!state.isPremium) return;
+        sidebar.classList.remove("mobile-open");
+        showLeaderboardView();
     });
 
     settingsBtn.addEventListener("click", (e) => {

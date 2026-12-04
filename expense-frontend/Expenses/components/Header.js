@@ -1,17 +1,9 @@
 import { renderExpenses } from "./ExpenseList.js";
 import { BuyPremium, updateBuyPremiumUI } from "./BuyPremium.js";
-import { state } from "../../js/script.js";
+import { showExpensesView } from "./leaderboard.js";
+import { state, getProfileInitial } from "../../js/script.js";
 
-/**
- * Extract the first alphabet character from a username for the profile avatar.
- */
-export function getProfileInitial(username) {
-  const trimmed = String(username || "").trim();
-  if (!trimmed) return "U";
-
-  const firstAlphabet = trimmed.match(/[a-zA-Z]/);
-  return (firstAlphabet ? firstAlphabet[0] : trimmed[0]).toUpperCase();
-}
+export { getProfileInitial };
 
 /**
  * Sync header profile initial, golden pro ring/badge, and Buy Premium button.
@@ -20,6 +12,7 @@ export function updateUserHeader() {
   const profileWrapper = document.getElementById("profileWrapper");
   const profileAvatar = document.getElementById("profileAvatar");
   const proBadge = document.getElementById("proBadge");
+  const leaderboardBtn = document.getElementById("leaderboardBtn");
 
   const initial = getProfileInitial(state.username);
   const isPremium = Boolean(state.isPremium);
@@ -37,6 +30,14 @@ export function updateUserHeader() {
     proBadge.classList.toggle("d-none", !isPremium);
   }
 
+  if (leaderboardBtn) {
+    leaderboardBtn.classList.toggle("d-none", !isPremium);
+  }
+
+  if (!isPremium) {
+    showExpensesView();
+  }
+
   updateBuyPremiumUI(isPremium);
 }
 
@@ -45,6 +46,15 @@ export function Header() {
   const isPremium = Boolean(state.isPremium);
 
   return `
+        <div
+            class="premium-headline-banner${isPremium ? "" : " d-none"}"
+            id="premiumHeadline"
+            role="status"
+        >
+            <i class="bi bi-gem"></i>
+            <h6 class="premium-headline-text mb-0">You are a premium user now</h6>
+        </div>
+
         <header class="top-header">
 
             <div class="header-left">

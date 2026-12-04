@@ -120,7 +120,7 @@ export async function verifyOrder(orderId = getOrderIdFromUrl()) {
 /**
  * Initialize Payment Status modal and auto-verify when redirected back with an order_id.
  */
-export function initPaymentStatus() {
+export async function initPaymentStatus() {
   const modalElement = document.getElementById("paymentStatusModal");
   if (!modalElement) return;
 
@@ -139,6 +139,6 @@ export function initPaymentStatus() {
 
   const orderId = getOrderIdFromUrl();
   if (orderId) {
-    verifyOrder(orderId);
+    await verifyOrder(orderId);
   }
 }

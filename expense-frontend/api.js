@@ -64,6 +64,12 @@ export const getUserById = async (userId) => {
   return response.data;
 };
 
+// Get premium leaderboard (GET /premium/showLeaderboard)
+export const showLeaderboard = async () => {
+  const response = await api.get("/premium/showLeaderboard");
+  return response.data;
+};
+
 // Verify payment order status (GET /payment/verify/:orderId)
 export const verifyPayment = async (orderId) => {
   const response = await api.get(`/payment/verify/${orderId}`);
