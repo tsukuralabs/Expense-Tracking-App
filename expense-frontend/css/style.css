@@ -242,6 +242,31 @@ body {
   box-shadow: 0 4px 12px rgba(230, 119, 0, 0.28);
 }
 
+.premium-headline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  background: linear-gradient(90deg, #fff3bf, #ffec99, #fff3bf);
+  border-bottom: 1px solid #ffd43b;
+  color: #5c3a00;
+  text-align: center;
+}
+
+.premium-headline-banner i {
+  color: #e67700;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.premium-headline-text {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #5c3a00;
+}
+
 
 /* DASHBOARD CONTENT */
 
@@ -578,6 +603,172 @@ body {
 }
 
 
+/* LEADERBOARD */
+
+.leaderboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.leaderboard-heading h5 {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.leaderboard-heading p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+.leaderboard-refresh-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: white;
+  color: var(--primary-dark);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
+
+.leaderboard-refresh-btn:hover {
+  background: var(--primary-light);
+  border-color: #c5dfd0;
+}
+
+.leaderboard-table-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--muted);
+}
+
+.leaderboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.leaderboard-item {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  transition: 0.2s;
+}
+
+.leaderboard-item:hover {
+  border-color: #c5dfd0;
+  transform: translateY(-1px);
+}
+
+.leaderboard-item.rank-1 {
+  background: linear-gradient(90deg, #fffbe6, #ffffff);
+  border-color: #ffe066;
+}
+
+.leaderboard-item.is-current-user {
+  border-left: 4px solid var(--primary);
+}
+
+.leaderboard-user {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.leaderboard-rank {
+  min-width: 34px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #f1f5f3;
+  color: #45534c;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.leaderboard-rank.top-1 {
+  background: linear-gradient(135deg, #ffd43b, #f59f00);
+  color: #5c3a00;
+}
+
+.leaderboard-rank.top-2 {
+  background: #e9ecef;
+  color: #343a40;
+}
+
+.leaderboard-rank.top-3 {
+  background: #ffe8cc;
+  color: #8c4a00;
+}
+
+.leaderboard-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-weight: 700;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.leaderboard-name-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.leaderboard-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-you-badge {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.leaderboard-total {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--primary-dark);
+  flex-shrink: 0;
+}
+
+
 /* FLOATING BUTTON */
 
 .floating-add-btn {
@@ -690,6 +881,15 @@ body {
     gap: 4px;
   }
 
+  .premium-headline-banner {
+    padding: 7px 12px;
+    gap: 6px;
+  }
+
+  .premium-headline-text {
+    font-size: 13px;
+  }
+
   .dashboard-content {
     padding: 15px 12px 90px;
   }
@@ -787,6 +987,45 @@ body {
 
   .expense-actions button {
     padding: 5px;
+  }
+
+  .leaderboard-heading h5 {
+    font-size: 16px;
+  }
+
+  .leaderboard-table-header {
+    padding: 0 12px 8px;
+    font-size: 11px;
+  }
+
+  .leaderboard-item {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .leaderboard-user {
+    gap: 8px;
+  }
+
+  .leaderboard-rank {
+    min-width: 28px;
+    height: 26px;
+    font-size: 12px;
+    padding: 0 6px;
+  }
+
+  .leaderboard-avatar {
+    width: 32px;
+    height: 32px;
+    font-size: 13px;
+  }
+
+  .leaderboard-name {
+    font-size: 13px;
+  }
+
+  .leaderboard-total {
+    font-size: 13px;
   }
 
   .floating-add-btn {

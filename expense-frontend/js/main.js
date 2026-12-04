@@ -17,6 +17,7 @@ import {
   loadExpenses,
 } from "../Expenses/components/ExpenseList.js";
 import { initExpenseModal } from "../Expenses/components/ExpenseModal.js";
+import { initLeaderboard } from "../Expenses/components/leaderboard.js";
 import {
   state,
   setUserSession,
@@ -39,16 +40,17 @@ async function initializeApp() {
   initHeader();
   initBuyPremium();
   initCheckout();
-  initPaymentStatus();
   initExpenseOverview();
   initExpenseList();
   initExpenseModal();
+  initLeaderboard();
 
   // Set initial view and load data
   updateDateDisplay();
 
   if (state.userId) {
     showExpenseTracker();
+    await initPaymentStatus();
     try {
       const userData = await getUserById(state.userId);
       if (userData?.success && userData.user) {
@@ -65,6 +67,7 @@ async function initializeApp() {
   } else {
     showAuthSection();
     showSignupForm();
+    await initPaymentStatus();
   }
 }
 

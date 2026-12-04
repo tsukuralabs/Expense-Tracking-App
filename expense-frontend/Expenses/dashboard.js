@@ -5,6 +5,7 @@ import { ExpenseList } from "./components/ExpenseList.js";
 import { ExpenseModal } from "./components/ExpenseModal.js";
 import { Checkout } from "./components/Checkout.js";
 import { PaymentStatus } from "./components/PaymentStatus.js";
+import { Leaderboard } from "./components/leaderboard.js";
 
 export function Dashboard() {
     return `
@@ -21,11 +22,17 @@ export function Dashboard() {
                 <!-- DASHBOARD CONTENT -->
                 <div class="dashboard-content">
 
-                    <!-- EXPENSE OVERVIEW -->
-                    ${ExpenseOverview()}
+                    <!-- EXPENSES VIEW -->
+                    <div id="expensesView">
+                        <!-- EXPENSE OVERVIEW -->
+                        ${ExpenseOverview()}
 
-                    <!-- EXPENSE LIST -->
-                    ${ExpenseList()}
+                        <!-- EXPENSE LIST -->
+                        ${ExpenseList()}
+                    </div>
+
+                    <!-- LEADERBOARD VIEW -->
+                    ${Leaderboard()}
                 </div>
             </main>
 
