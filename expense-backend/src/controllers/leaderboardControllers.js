@@ -32,7 +32,7 @@ const getLeaderboard = async (req, res) => {
       ],
       limit: 10,
       subQuery: false, // Prevents Sequelize from putting LIMIT in a subquery before JOIN/GROUP BY
-      raw: true,
+      raw: true, // for simple lightweight JS
     });
 
     const formattedLeaderboard = leaderboard.map((entry, index) => ({
@@ -58,17 +58,3 @@ const getLeaderboard = async (req, res) => {
 module.exports = {
   getLeaderboard,
 };
-
-// SELECT
-//     u.id,
-//     u.username,
-//     COALESCE(SUM(e.amount), 0) AS total_spent
-// FROM
-//     users u
-// LEFT JOIN
-//     expenses e ON u.id = e.userId
-// GROUP BY
-//     u.id, u.username
-// ORDER BY
-//     total_spent DESC, u.username ASC
-// LIMIT 10;
