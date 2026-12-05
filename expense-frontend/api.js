@@ -26,7 +26,15 @@ export const loginUser = async (userData) => {
 export const forgotPassword = async (email) => {
   const response = await api.post("/password/forgotpassword", { email });
   return response.data;
-}
+};
+
+// Reset password (POST /password/resetPassword/:id)
+export const resetPassword = async (id, password) => {
+  const response = await api.post(`/password/resetPassword/${id}`, {
+    password,
+  });
+  return response.data;
+};
 
 // Add a new expense (POST /expense)
 export const addExpense = async (expenseData) => {

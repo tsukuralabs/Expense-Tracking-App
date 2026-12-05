@@ -3,6 +3,7 @@ import { Auth } from "../auth/Auth.js";
 import { initSignup } from "../auth/Signup.js";
 import { initLogin } from "../auth/Login.js";
 import { initForgotPassword } from "../auth/ForgotPassword.js";
+import { initResetPassword, getResetIdFromUrl } from "../auth/ResetPassword.js";
 import { Dashboard } from "../Expenses/dashboard.js";
 import { initSidebar } from "../Expenses/components/Sidebar.js";
 import { initHeader, updateUserHeader } from "../Expenses/components/Header.js";
@@ -25,6 +26,8 @@ import {
   setUserSession,
   showAuthSection,
   showSignupForm,
+  showLoginForm,
+  showResetPasswordForm,
   showExpenseTracker,
 } from "./script.js";
 
@@ -39,6 +42,7 @@ async function initializeApp() {
   initSignup();
   initLogin();
   initForgotPassword();
+  initResetPassword();
   initSidebar();
   initHeader();
   initBuyPremium();
@@ -52,7 +56,26 @@ async function initializeApp() {
   // Set initial view and load data
   updateDateDisplay();
 
-  if (state.userId) {
+  const resetId = getResetIdFromUrl();
+  const params = new URLSearchParams(window.location.search);
+  const requestedView = params.get("view");
+
+  if (resetId) {
+    showAuthSection();
+    showResetPasswordForm();
+    await initPaymentStatus();
+  } else if (requestedView === "login") {
+    params.delete("view");
+    const query = params.toString();
+    window.history.replaceState(
+      {},
+      document.title,
+      `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`,
+    );
+    showAuthSection();
+    showLoginForm();
+    await initPaymentStatus();
+  } else if (state.userId) {
     showExpenseTracker();
     await initPaymentStatus();
     try {
