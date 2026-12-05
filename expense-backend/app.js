@@ -5,6 +5,7 @@ const userRouter = require('./src/routes/userRoutes');
 const authRouter = require('./src/routes/authRoutes');
 const paymentRouter = require('./src/routes/paymentRoutes');
 const leaderboardRouter = require('./src/routes/leaderboardRoutes');
+const geminiRouter = require("./src/routes/geminiRoutes");
 
 const app = express();
 
@@ -24,6 +25,7 @@ app.use("/", expenseRouter);
 app.use("/", authRouter);
 app.use("/", paymentRouter);
 app.use("/", leaderboardRouter);
+app.use("/", geminiRouter);
 
 app.use((req, res) => {
     res.status(404).json({ message: "404 - Route Not Found" });

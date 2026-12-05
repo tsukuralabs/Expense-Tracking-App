@@ -14,13 +14,13 @@ const userAuth = async (req, res, next) => {
 
     // verify the token or decode the token
     const isTokenValid = await jwt.verify(token, process.env.JWT_SECRET);
-    console.log('decode token', isTokenValid);
+    // console.log('decode token', isTokenValid);
 
     const { id } = isTokenValid;
-    console.log('user _iddddd', id);
+    // console.log('user _iddddd', id);
 
     const user = await User.findByPk(id);
-    console.log('user in userAuth', user);
+    // console.log('user in userAuth', user);
 
     if (!user) {
       return res.status(404).json({
