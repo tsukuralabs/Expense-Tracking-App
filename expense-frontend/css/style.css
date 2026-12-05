@@ -1459,7 +1459,8 @@ body {
 
 #signupSection h3,
 #loginSection h3,
-#forgotPasswordSection h3 {
+#forgotPasswordSection h3,
+#resetPasswordSection h3 {
   font-weight: 700;
   margin-top: 20px;
   margin-bottom: 5px;
@@ -1467,6 +1468,7 @@ body {
 
 #signupSection,
 #loginSection,
-#forgotPasswordSection {
+#forgotPasswordSection,
+#resetPasswordSection {
   width: 100%;
 }

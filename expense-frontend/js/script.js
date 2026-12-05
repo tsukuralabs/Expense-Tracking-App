@@ -53,7 +53,12 @@ export function showAuthSection() {
 }
 
 function switchAuthForm(activeSectionId) {
-  const sections = ["signupSection", "loginSection", "forgotPasswordSection"];
+  const sections = [
+    "signupSection",
+    "loginSection",
+    "forgotPasswordSection",
+    "resetPasswordSection",
+  ];
   for (const id of sections) {
     document.getElementById(id)?.classList.toggle("d-none", id !== activeSectionId);
   }
@@ -69,6 +74,10 @@ export function showLoginForm() {
 
 export function showForgotPasswordForm() {
   switchAuthForm("forgotPasswordSection");
+}
+
+export function showResetPasswordForm() {
+  switchAuthForm("resetPasswordSection");
 }
 
 export function showExpenseTracker() {
