@@ -6,6 +6,7 @@ import { ExpenseModal } from "./components/ExpenseModal.js";
 import { Checkout } from "./components/Checkout.js";
 import { PaymentStatus } from "./components/PaymentStatus.js";
 import { Leaderboard } from "./components/leaderboard.js";
+import { Chatbot, ChatbotToggleButton } from "./components/Chatbot.js";
 
 export function Dashboard() {
     return `
@@ -36,15 +37,22 @@ export function Dashboard() {
                 </div>
             </main>
 
-            <!-- FLOATING ADD BUTTON -->
-            <button
-                type="button"
-                class="floating-add-btn"
-                id="openExpenseForm"
-                aria-label="Add expense"
-            >
-                <i class="bi bi-plus-lg"></i>
-            </button>
+            <!-- FLOATING ACTION BUTTONS (BOTTOM RIGHT) -->
+            <div class="floating-actions">
+                <button
+                    type="button"
+                    class="floating-add-btn"
+                    id="openExpenseForm"
+                    aria-label="Add expense"
+                >
+                    <i class="bi bi-plus-lg"></i>
+                </button>
+
+                ${ChatbotToggleButton()}
+            </div>
+
+            <!-- AI CHATBOT WINDOW -->
+            ${Chatbot()}
 
             <!-- EXPENSE MODAL -->
             ${ExpenseModal()}

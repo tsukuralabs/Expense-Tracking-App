@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "@cashfreepayments/cashfree-js": "^1.0.7",
+    "@getbrevo/brevo": "^6.2.0",
     "@google/genai": "^3.7.0",
     "bcryptjs": "^3.0.3",
     "cashfree-pg": "^6.0.6",
@@ -23,6 +24,7 @@
     "mysql2": "^3.24.6",
     "nodemon": "^3.1.14",
     "sequelize": "^6.37.8",
+    "sib-api-v3-sdk": "^8.5.0",
     "uuid": "^14.0.3"
   }
 }

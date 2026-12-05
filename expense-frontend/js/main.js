@@ -2,6 +2,7 @@ import { getUserById } from "../api.js";
 import { Auth } from "../auth/Auth.js";
 import { initSignup } from "../auth/Signup.js";
 import { initLogin } from "../auth/Login.js";
+import { initForgotPassword } from "../auth/ForgotPassword.js";
 import { Dashboard } from "../Expenses/dashboard.js";
 import { initSidebar } from "../Expenses/components/Sidebar.js";
 import { initHeader, updateUserHeader } from "../Expenses/components/Header.js";
@@ -18,6 +19,7 @@ import {
 } from "../Expenses/components/ExpenseList.js";
 import { initExpenseModal } from "../Expenses/components/ExpenseModal.js";
 import { initLeaderboard } from "../Expenses/components/leaderboard.js";
+import { initChatbot } from "../Expenses/components/Chatbot.js";
 import {
   state,
   setUserSession,
@@ -36,6 +38,7 @@ async function initializeApp() {
   // Initialize component event listeners
   initSignup();
   initLogin();
+  initForgotPassword();
   initSidebar();
   initHeader();
   initBuyPremium();
@@ -44,6 +47,7 @@ async function initializeApp() {
   initExpenseList();
   initExpenseModal();
   initLeaderboard();
+  initChatbot();
 
   // Set initial view and load data
   updateDateDisplay();

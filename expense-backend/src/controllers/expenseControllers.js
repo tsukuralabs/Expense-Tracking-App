@@ -52,12 +52,12 @@ const addExpense = async (req, res) => {
       });
     }
 
-    const totalExpense = Number(req.user.totalExpenses) + Number(amount);
+    const totalExpense = Number(user.totalExpense) + Number(amount);
 
 
 
     await User.update(
-      { totalExpenses: totalExpense },
+      { totalExpense: totalExpense },
       { where: { id: userId }, transaction: t },
     );
 
@@ -101,9 +101,9 @@ const getExpenses = async (req, res) => {
       ],
     });
 
-    res.status(200).json({ success: true, expenses });
+    return res.status(200).json({ success: true, expenses });
   } catch (error) {
-    res
+    return res
       .status(500)
       .json({ success: false, message: "Server error", error: error.message });
   }
@@ -136,13 +136,13 @@ const updateExpense = async (req, res) => {
 
     await expense.save();
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Expense updated successfully",
       expense,
     });
   } catch (error) {
-    res
+    return res
       .status(500)
       .json({ success: false, message: "Server error", error: error.message });
   }
@@ -197,14 +197,14 @@ const deleteExpense = async (req, res) => {
     }
 
     const totalExpense =
-      Number(req.user.totalExpenses) - Number(expense.amount);
+      Number(user.totalExpense) - Number(expense.amount);
 
     await expense.destroy({
       transaction: t,
     });
 
     await User.update(
-      { totalExpenses: totalExpense },
+      { totalExpense: totalExpense },
       { where: { id: userId }, transaction: t, },
     );
 
