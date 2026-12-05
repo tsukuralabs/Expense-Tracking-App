@@ -1,43 +1,80 @@
+const sequelize = require("../config/db");
 const { Expense, User } = require("../models/associations");
 
 // Add a new expense
 // POST /expenses
 const addExpense = async (req, res) => {
   try {
-    const { amount, description, category, date } = req.body;
-    const userId = req.user ? req.user.id : req.body.userId;
+    // create a transaction.
+    const t = await sequelize.transaction();
+
+    console.log('ttttttt', t);
+
+    const { amount, description, category } = req.body;
+
+    const userId = req.user ? req.user?.id : req.body?.userId;
+    console.log("user id", userId);
 
     if (!amount || !description || !category || !userId) {
+      // roll back the transaction
+      await t.rollback();
+
       return res.status(400).json({
         success: false,
         message: "Please provide amount, description, category, and userId.",
       });
     }
 
-    const expense = await Expense.create({
-      amount,
-      description,
-      category,
-      date: date || new Date(),
-      userId,
+    const expense = await Expense.create(
+      {
+        amount,
+        description,
+        category,
+        userId,
+      },
+      { transaction: t },
+    );
+
+    console.log('new expense createddddd', expense);
+
+    const user = await User.findByPk(userId, {
+      transaction: t,
     });
+
+    console.log('expese userrrrr', user);
+
+    if (!user) {
+      await t.rollback();
+
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
 
     const totalExpense = Number(req.user.totalExpenses) + Number(amount);
 
+
+
     await User.update(
       { totalExpenses: totalExpense },
-      { where: { id: userId } },
+      { where: { id: userId }, transaction: t },
     );
 
-    res.status(201).json({
+    await t.commit();
+
+    return res.status(201).json({
       success: true,
       message: "Expense added successfully",
       expense,
     });
+
   } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, message: "Server error", error: error.message });
+    return res.status(500).json({
+      success: false,
+      message: "Server error",
+      error: error.message,
+    });
   }
 };
 
@@ -115,35 +152,64 @@ const updateExpense = async (req, res) => {
 // DELETE /expenses/:id?userId=1
 const deleteExpense = async (req, res) => {
   try {
+
+    // Implementing transaction
+    const t = await sequelize.transaction();
+
     const { id } = req.params;
     const userId = req.user
       ? req.user.id
       : req.query.userId || req.body?.userId;
 
     if (!userId) {
+
+      // rollbacking the transaction
+      await t.rollback();
+
       return res
         .status(400)
         .json({ success: false, message: "User ID is required." });
     }
 
-    const expense = await Expense.findOne({ where: { id, userId } });
+    const expense = await Expense.findOne({ where: { id, userId }, transaction: t, });
 
     if (!expense) {
+      await t.rollback();
+
       return res.status(404).json({
         success: false,
         message: "Expense not found or unauthorized.",
       });
     }
 
+    // Find user within transaction
+    const user = await User.findByPk(userId, {
+      transaction: t,
+    });
+
+    if (!user) {
+      await t.rollback();
+
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
     const totalExpense =
       Number(req.user.totalExpenses) - Number(expense.amount);
 
-    await expense.destroy();
+    await expense.destroy({
+      transaction: t,
+    });
 
     await User.update(
       { totalExpenses: totalExpense },
-      { where: { id: userId } },
+      { where: { id: userId }, transaction: t, },
     );
+
+    // Commit transaction
+    await t.commit();
 
     return res
       .status(200)
