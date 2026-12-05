@@ -43,7 +43,7 @@ const createOrder = async (
     };
 
     const response = await cashfree.PGCreateOrder(request);
-    console.log("Order created successfully:", response.data);
+    // console.log("Order created successfully:", response.data);
     return response.data.payment_session_id;
   } catch (error) {
     console.error(
@@ -57,10 +57,10 @@ const createOrder = async (
 const getPaymentStatus = async (orderId) => {
   try {
     const response = await cashfree.PGOrderFetchPayments(orderId);
-    console.log("PGOrderFetchPayments response", response.data);
+    // console.log("PGOrderFetchPayments response", response.data);
 
     let getOrderResponse = response.data;
-    console.log('getOrderResponse', getOrderResponse);
+    // console.log('getOrderResponse', getOrderResponse);
 
     let orderStatus;
 
