@@ -12,6 +12,7 @@ import {
     showLeaderboardView,
     resetLeaderboard,
 } from "./leaderboard.js";
+import { resetChatbot } from "./Chatbot.js";
 
 export function Sidebar() {
     return `
@@ -93,6 +94,7 @@ export function initSidebar() {
         document.getElementById("totalExpense").textContent = formatCurrency(0);
         document.getElementById("expenseCount").textContent = "0 Transactions";
         resetLeaderboard();
+        resetChatbot();
 
         // Return to login screen
         showAuthSection();

@@ -4,6 +4,7 @@ import {
     setUserSession,
     showExpenseTracker,
     showSignupForm,
+    showForgotPasswordForm,
 } from "../js/script.js";
 import { loadExpenses } from "../Expenses/components/ExpenseList.js";
 import { updateUserHeader } from "../Expenses/components/Header.js";
@@ -57,6 +58,13 @@ export function Login() {
             </form>
 
 
+            <div class="auth-forgot">
+                <button type="button" id="forgotPasswordBtn">
+                    Forgot Password?
+                </button>
+            </div>
+
+
             <p class="auth-toggle">
                 New User?
 
@@ -74,9 +82,14 @@ export function initLogin() {
     const loginEmailInput = document.getElementById("loginEmail");
     const loginPasswordInput = document.getElementById("loginPassword");
     const showSignupBtn = document.getElementById("showSignupBtn");
+    const forgotPasswordBtn = document.getElementById("forgotPasswordBtn");
 
     showSignupBtn.addEventListener("click", () => {
         showSignupForm();
+    });
+
+    forgotPasswordBtn.addEventListener("click", () => {
+        showForgotPasswordForm();
     });
 
     loginForm.addEventListener("submit", async (e) => {

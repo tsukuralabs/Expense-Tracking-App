@@ -21,7 +21,7 @@ const getUserLeaderboard = async (req, res) => {
       rank: index + 1,
       userId: entry.id,
       username: entry.username,
-      totalSpent: Number(entry.total_spent),
+      totalSpent: Number(entry.totalExpense),
     }));
 
     return res.status(200).json({
@@ -39,4 +39,4 @@ const getUserLeaderboard = async (req, res) => {
 
 module.exports = {
   getUserLeaderboard,
-};
+}

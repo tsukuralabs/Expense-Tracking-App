@@ -1,5 +1,6 @@
 import { Signup } from "./Signup.js";
 import { Login } from "./Login.js";
+import { ForgotPassword } from "./ForgotPassword.js";
 
 export function Auth() {
   return `
@@ -17,6 +18,9 @@ export function Auth() {
 
                 <!-- LOGIN -->
                 ${Login()}
+
+                <!-- FORGOT PASSWORD -->
+                ${ForgotPassword()}
 
             </div>
 

@@ -22,6 +22,12 @@ export const loginUser = async (userData) => {
   return response.data;
 }
 
+// Request password reset (POST /password/forgotpassword)
+export const forgotPassword = async (email) => {
+  const response = await api.post("/password/forgotpassword", { email });
+  return response.data;
+}
+
 // Add a new expense (POST /expense)
 export const addExpense = async (expenseData) => {
   const response = await api.post("/expense", expenseData);
@@ -67,12 +73,19 @@ export const getUserById = async (userId) => {
 // Get premium leaderboard (GET /premium/showLeaderboard)
 export const showLeaderboard = async () => {
   const response = await api.get("/premium/showLeaderboard");
+  console.log('leader board data', response.data);
   return response.data;
 };
 
 // Verify payment order status (GET /payment/verify/:orderId)
 export const verifyPayment = async (orderId) => {
   const response = await api.get(`/payment/verify/${orderId}`);
+  return response.data;
+};
+
+// Ask Gemini AI assistant (POST /gemini/ask)
+export const askGemini = async (prompt) => {
+  const response = await api.post("/gemini/ask", { prompt });
   return response.data;
 };
 

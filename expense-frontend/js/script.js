@@ -52,14 +52,23 @@ export function showAuthSection() {
   document.getElementById("expenseSection").classList.add("d-none");
 }
 
+function switchAuthForm(activeSectionId) {
+  const sections = ["signupSection", "loginSection", "forgotPasswordSection"];
+  for (const id of sections) {
+    document.getElementById(id)?.classList.toggle("d-none", id !== activeSectionId);
+  }
+}
+
 export function showSignupForm() {
-  document.getElementById("signupSection").classList.remove("d-none");
-  document.getElementById("loginSection").classList.add("d-none");
+  switchAuthForm("signupSection");
 }
 
 export function showLoginForm() {
-  document.getElementById("loginSection").classList.remove("d-none");
-  document.getElementById("signupSection").classList.add("d-none");
+  switchAuthForm("loginSection");
+}
+
+export function showForgotPasswordForm() {
+  switchAuthForm("forgotPasswordSection");
 }
 
 export function showExpenseTracker() {

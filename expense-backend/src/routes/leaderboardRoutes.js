@@ -1,6 +1,7 @@
 const express = require("express");
-const { getUserLeaderboard } = require("../controllers/leaderboardControllers");
 const router = express.Router();
+
+const { getUserLeaderboard } = require('../controllers/leaderboardControllers');
 
 router.get("/premium/showLeaderboard", getUserLeaderboard);
 

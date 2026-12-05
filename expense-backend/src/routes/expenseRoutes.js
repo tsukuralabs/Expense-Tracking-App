@@ -1,6 +1,7 @@
 const express = require("express");
-const { addExpense, getExpenses, deleteExpense, updateExpense } = require("../controllers/expenseControllers");
 const router = express.Router();
+const { addExpense, getExpenses, deleteExpense, updateExpense } = require("../controllers/expenseControllers");
+// const { userAuth } = require('../middlewares/authMiddleware');
 
 
 router.post("/expense", addExpense);
