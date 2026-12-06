@@ -19,7 +19,10 @@ import {
   loadExpenses,
 } from "../Expenses/components/ExpenseList.js";
 import { initExpenseModal } from "../Expenses/components/ExpenseModal.js";
+import { initIncomeModal } from "../Expenses/components/IncomeModal.js";
 import { initLeaderboard } from "../Expenses/components/leaderboard.js";
+import { initReports } from "../Expenses/components/Reports.js";
+import { initDownload } from "../Expenses/components/Download.js";
 import { initChatbot } from "../Expenses/components/Chatbot.js";
 import {
   state,
@@ -50,7 +53,10 @@ async function initializeApp() {
   initExpenseOverview();
   initExpenseList();
   initExpenseModal();
+  initIncomeModal();
   initLeaderboard();
+  initReports();
+  initDownload();
   initChatbot();
 
   // Set initial view and load data

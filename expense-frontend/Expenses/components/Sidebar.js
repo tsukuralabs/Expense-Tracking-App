@@ -6,12 +6,14 @@ import {
     showLoginForm,
 } from "../../js/script.js";
 import { resetForm } from "./ExpenseModal.js";
+import { resetIncomeForm } from "./IncomeModal.js";
 import { updateUserHeader } from "./Header.js";
 import {
     showExpensesView,
     showLeaderboardView,
     resetLeaderboard,
 } from "./leaderboard.js";
+import { showReportsView, resetReports } from "./Reports.js";
 import { resetChatbot } from "./Chatbot.js";
 
 export function Sidebar() {
@@ -35,6 +37,11 @@ export function Sidebar() {
                     <span>Leaderboard</span>
                 </a>
 
+                <a href="#" class="nav-link${state.isPremium ? "" : " d-none"}" id="reportsNavBtn">
+                    <i class="bi bi-file-earmark-bar-graph"></i>
+                    <span>Reports</span>
+                </a>
+
                 <a href="#" class="nav-link" id="settingsBtn">
                     <i class="bi bi-gear"></i>
                     <span>Settings</span>
@@ -56,6 +63,7 @@ export function initSidebar() {
     const menuBtn = document.getElementById("menuBtn");
     const expensesNavBtn = document.getElementById("expensesNavBtn");
     const leaderboardBtn = document.getElementById("leaderboardBtn");
+    const reportsNavBtn = document.getElementById("reportsNavBtn");
     const logoutBtn = document.getElementById("logoutBtn");
     const settingsBtn = document.getElementById("settingsBtn");
 
@@ -84,6 +92,7 @@ export function initSidebar() {
         document.getElementById("loginForm").reset();
 
         resetForm();
+        resetIncomeForm();
 
         document.getElementById("expenseSearch").value = "";
         document.getElementById("searchWrapper").classList.add("d-none");
@@ -94,6 +103,7 @@ export function initSidebar() {
         document.getElementById("totalExpense").textContent = formatCurrency(0);
         document.getElementById("expenseCount").textContent = "0 Transactions";
         resetLeaderboard();
+        resetReports();
         resetChatbot();
 
         // Return to login screen
@@ -112,6 +122,13 @@ export function initSidebar() {
         if (!state.isPremium) return;
         sidebar.classList.remove("mobile-open");
         showLeaderboardView();
+    });
+
+    reportsNavBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        if (!state.isPremium) return;
+        sidebar.classList.remove("mobile-open");
+        showReportsView();
     });
 
     settingsBtn.addEventListener("click", (e) => {

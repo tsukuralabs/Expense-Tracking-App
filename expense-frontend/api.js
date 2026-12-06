@@ -79,8 +79,8 @@ export const getUserById = async (userId) => {
 };
 
 // Get premium leaderboard (GET /premium/showLeaderboard)
-export const showLeaderboard = async () => {
-  const response = await api.get("/premium/showLeaderboard");
+export const showLeaderboard = async (params = {}) => {
+  const response = await api.get("/premium/showLeaderboard", { params });
   console.log('leader board data', response.data);
   return response.data;
 };
