@@ -10,12 +10,12 @@ const addExpense = async (req, res) => {
 
     console.log('ttttttt', t);
 
-    const { amount, description, category } = req.body;
+    const { amount, description, category, note } = req.body;
 
     const userId = req.user ? req.user?.id : req.body?.userId;
     console.log("user id", userId);
 
-    if (!amount || !description || !category || !userId) {
+    if (!amount || !description || !category || !userId || !note) {
       // roll back the transaction
       await t.rollback();
 
@@ -31,6 +31,7 @@ const addExpense = async (req, res) => {
         description,
         category,
         userId,
+        note,
       },
       { transaction: t },
     );

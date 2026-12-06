@@ -79,7 +79,8 @@ export function ExpenseList() {
     return periodFiltered.filter(
       (expense) =>
         String(expense.description).toLowerCase().includes(trimmedSearch) ||
-        String(expense.category).toLowerCase().includes(trimmedSearch),
+        String(expense.category).toLowerCase().includes(trimmedSearch) ||
+        String(expense.note || "").toLowerCase().includes(trimmedSearch),
     );
   }, [expenses, currentPeriod, selectedDate, trimmedSearch]);
 
@@ -266,6 +267,9 @@ export function ExpenseList() {
                       {expense.description}
                     </div>
                     <div className="expense-category">{details.name}</div>
+                    {expense.note && (
+                      <div className="expense-note">{expense.note}</div>
+                    )}
                   </div>
                 </div>
 

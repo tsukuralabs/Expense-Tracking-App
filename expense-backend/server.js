@@ -12,6 +12,7 @@ const startServer = async () => {
     await sequelize.authenticate();
     console.log("Database connected successfully!");
 
+    //! risky
     await sequelize.sync();
     console.log("Database synced successfully!");
 

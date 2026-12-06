@@ -25,6 +25,7 @@ export function ExpenseModal() {
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("fuel");
+  const [note, setNote] = useState("");
 
   const isEditing = Boolean(editingExpense);
 
@@ -38,10 +39,12 @@ export function ExpenseModal() {
           String(editingExpense.category || "").toLowerCase(),
       );
       setCategory(matchingOption ? matchingOption.value : "other");
+      setNote(editingExpense.note ?? "");
     } else if (expenseModalOpen) {
       setAmount("");
       setDescription("");
       setCategory("fuel");
+      setNote("");
     }
   }, [expenseModalOpen, editingExpense]);
 
@@ -54,10 +57,18 @@ export function ExpenseModal() {
     e.preventDefault();
     if (isSubmitting) return;
 
+    const trimmedDescription = description.trim();
+    const trimmedNote = note.trim();
+    if (!trimmedDescription || !trimmedNote) {
+      alert("Please fill in description and note.");
+      return;
+    }
+
     const expenseData = {
       amount,
-      description: description.trim(),
+      description: trimmedDescription,
       category,
+      note: trimmedNote,
       userId,
     };
 
@@ -139,6 +150,21 @@ export function ExpenseModal() {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="mb-3">
+            <label htmlFor="expenseNote" className="form-label">
+              Note
+            </label>
+            <textarea
+              className="form-control"
+              id="expenseNote"
+              rows={2}
+              placeholder="Add a note for this expense"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              required
+            />
           </div>
 
           <div className="d-flex gap-2">

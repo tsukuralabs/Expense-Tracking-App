@@ -604,6 +604,13 @@ body {
   margin-top: 3px;
 }
 
+.expense-note {
+  font-size: 12px;
+  color: #506057;
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
 .expense-right {
   display: flex;
   align-items: center;
