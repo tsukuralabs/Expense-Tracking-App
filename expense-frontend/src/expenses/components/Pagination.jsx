@@ -4,11 +4,13 @@ export function Pagination({
   itemsPerPage = 10,
   onPageChange,
 }) {
-  const totalPages = Math.ceil(totalItems / itemsPerPage);
-  if (totalPages <= 1) return null;
+  const safePerPage = Math.max(1, Number(itemsPerPage) || 10);
+  const totalPages = Math.ceil(totalItems / safePerPage);
+  if (totalItems <= 0 || totalPages <= 1) return null;
 
-  const startItem = (currentPage - 1) * itemsPerPage + 1;
-  const endItem = Math.min(currentPage * itemsPerPage, totalItems);
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startItem = (safeCurrentPage - 1) * safePerPage + 1;
+  const endItem = Math.min(safeCurrentPage * safePerPage, totalItems);
   const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
 
   return (
@@ -26,8 +28,8 @@ export function Pagination({
             type="button"
             className="expense-page-btn"
             aria-label="Previous page"
-            disabled={currentPage === 1}
-            onClick={() => onPageChange(currentPage - 1)}
+            disabled={safeCurrentPage === 1}
+            onClick={() => onPageChange(safeCurrentPage - 1)}
           >
             <i className="bi bi-chevron-left" />
           </button>
@@ -37,8 +39,8 @@ export function Pagination({
           <li key={page}>
             <button
               type="button"
-              className={`expense-page-btn${page === currentPage ? " active" : ""}`}
-              aria-current={page === currentPage ? "page" : undefined}
+              className={`expense-page-btn${page === safeCurrentPage ? " active" : ""}`}
+              aria-current={page === safeCurrentPage ? "page" : undefined}
               onClick={() => onPageChange(page)}
             >
               {page}
@@ -51,8 +53,8 @@ export function Pagination({
             type="button"
             className="expense-page-btn"
             aria-label="Next page"
-            disabled={currentPage === totalPages}
-            onClick={() => onPageChange(currentPage + 1)}
+            disabled={safeCurrentPage === totalPages}
+            onClick={() => onPageChange(safeCurrentPage + 1)}
           >
             <i className="bi bi-chevron-right" />
           </button>

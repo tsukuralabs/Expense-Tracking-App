@@ -12,7 +12,7 @@ import {
   getWeekBounds,
 } from "../../utils/expenseHelpers";
 
-const ITEMS_PER_PAGE = 10;
+const ROWS_PER_PAGE_OPTIONS = [5, 10, 15, 20, 50];
 
 const CATEGORY_DETAILS = {
   fuel: { icon: "bi-fuel-pump", className: "category-fuel", name: "Fuel" },
@@ -52,7 +52,9 @@ export function ExpenseList() {
 
   const { removeExpense } = useDeleteExpense();
   const searchInputRef = useRef(null);
+
   const [currentPage, setCurrentPage] = useState(1);
+  const [expensePerPage, setExpensePerPage] = useState(10);
 
   useEffect(() => {
     if (searchOpen && searchInputRef.current) {
@@ -81,14 +83,24 @@ export function ExpenseList() {
     );
   }, [expenses, currentPeriod, selectedDate, trimmedSearch]);
 
-  const totalPages = Math.ceil(filteredExpenses.length / ITEMS_PER_PAGE);
+  const safePerPage = Math.max(1, Number(expensePerPage) || 10);
+  const totalPages = Math.ceil(filteredExpenses.length / safePerPage);
   const safePage =
-    totalPages === 0 ? 1 : Math.min(currentPage, totalPages);
+    totalPages === 0 ? 1 : Math.min(Math.max(1, currentPage), totalPages);
+
+  useEffect(() => {
+    if (totalPages === 0 && currentPage !== 1) {
+      setCurrentPage(1);
+    } else if (totalPages > 0 && currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
 
   const paginatedExpenses = useMemo(() => {
-    const startIndex = (safePage - 1) * ITEMS_PER_PAGE;
-    return filteredExpenses.slice(startIndex, startIndex + ITEMS_PER_PAGE);
-  }, [filteredExpenses, safePage]);
+    if (filteredExpenses.length === 0) return [];
+    const startIndex = (safePage - 1) * safePerPage;
+    return filteredExpenses.slice(startIndex, startIndex + safePerPage);
+  }, [filteredExpenses, safePage, safePerPage]);
 
   const handleDeleteExpense = async (expenseId) => {
     const confirmed = window.confirm(
@@ -156,6 +168,30 @@ export function ExpenseList() {
             {filteredExpenses.length} Transactions
           </span>
 
+          {/* Rows per page selector */}
+          <label
+            className="rows-per-page-control"
+            htmlFor="expensePerPageSelect"
+          >
+            <span>Show</span>
+            <select
+              id="expensePerPageSelect"
+              className="form-select form-select-sm rows-per-page-select"
+              value={safePerPage}
+              aria-label="Expenses per page"
+              onChange={(e) => {
+                setExpensePerPage(Number(e.target.value));
+                setCurrentPage(1);
+              }}
+            >
+              {ROWS_PER_PAGE_OPTIONS.map((count) => (
+                <option key={count} value={count}>
+                  {count}
+                </option>
+              ))}
+            </select>
+          </label>
+
           {isPremium && (
             <button
               type="button"
@@ -200,6 +236,20 @@ export function ExpenseList() {
               {trimmedSearch
                 ? "Try searching with another keyword."
                 : "Add your first expense to get started."}
+            </p>
+          </li>
+        ) : paginatedExpenses.length === 0 ? (
+          <li className="empty-state">
+            <i className="bi bi-receipt fs-2 d-block mb-2" />
+            <strong>No expenses on this page</strong>
+            <p className="mb-0 mt-2">
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-success mt-1"
+                onClick={() => setCurrentPage(1)}
+              >
+                Go to Page 1
+              </button>
             </p>
           </li>
         ) : (
@@ -250,7 +300,7 @@ export function ExpenseList() {
       <Pagination
         currentPage={safePage}
         totalItems={filteredExpenses.length}
-        itemsPerPage={ITEMS_PER_PAGE}
+        itemsPerPage={safePerPage}
         onPageChange={setCurrentPage}
       />
     </>
