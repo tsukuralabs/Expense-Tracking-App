@@ -3,8 +3,14 @@ import {
   state,
   setUserSession,
   formatCurrency,
+  formatDateInputValue,
+  formatDisplayDate,
+  getWeekBounds,
   getFilteredExpenses,
+  getFilteredIncomes,
+  getFilteredTransactions,
 } from "../../js/script.js";
+import { downloadTransactionsCSV } from "./Download.js";
 import { editExpense } from "./ExpenseModal.js";
 import { updateUserHeader } from "./Header.js";
 
@@ -18,9 +24,21 @@ export function ExpenseList() {
                 <p>Manage your daily spending</p>
             </div>
 
-            <span id="expenseCount" class="expense-count">
-                0 Transactions
-            </span>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <span id="expenseCount" class="expense-count">
+                    0 Transactions
+                </span>
+
+                <button
+                    type="button"
+                    id="downloadExpensesBtn"
+                    class="btn btn-success btn-sm premium-download-btn${state.isPremium ? "" : " d-none"}"
+                    title="Download expenses & income report"
+                >
+                    <i class="bi bi-download"></i>
+                    <span>Download</span>
+                </button>
+            </div>
 
         </div>
 
@@ -66,6 +84,7 @@ export async function loadExpenses() {
       updateUserHeader();
     }
     renderExpenses();
+    window.dispatchEvent(new CustomEvent("expensesUpdated"));
   } catch (error) {
     console.error("Failed to fetch expenses:", error);
 
@@ -223,6 +242,23 @@ export function renderExpenses() {
   totalExpense.textContent = formatCurrency(total);
   expenseCount.textContent = `${filteredExpenses.length} Transactions`;
 
+  const totalIncomeEl = document.getElementById("totalIncome");
+  const incomeCardSubtitleEl = document.getElementById("incomeCardSubtitle");
+  if (totalIncomeEl && incomeCardSubtitleEl) {
+    if (state.isPremium) {
+      const filteredIncomes = getFilteredIncomes();
+      const incomeTotal = filteredIncomes.reduce(
+        (sum, inc) => sum + (Number(inc.amount) || 0),
+        0,
+      );
+      totalIncomeEl.textContent = formatCurrency(incomeTotal);
+      incomeCardSubtitleEl.textContent = "Selected period";
+    } else {
+      totalIncomeEl.textContent = "Not configured";
+      incomeCardSubtitleEl.textContent = "Income tracking not connected";
+    }
+  }
+
   // Empty state
   if (filteredExpenses.length === 0) {
     expenseList.innerHTML = `
@@ -250,7 +286,46 @@ export function renderExpenses() {
 
 export function initExpenseList() {
   const expenseSearch = document.getElementById("expenseSearch");
+  const downloadExpensesBtn = document.getElementById("downloadExpensesBtn");
+
   expenseSearch.addEventListener("input", () => {
+    renderExpenses();
+  });
+
+  if (downloadExpensesBtn) {
+    downloadExpensesBtn.addEventListener("click", () => {
+      if (!state.isPremium) return;
+
+      const period = state.currentPeriod;
+      const date = state.selectedDate;
+      let periodLabel = formatDisplayDate(date);
+      let periodSlug = `${period}-${formatDateInputValue(date)}`;
+
+      if (period === "weekly") {
+        const { start, end } = getWeekBounds(date);
+        periodLabel = `${formatDisplayDate(start)} - ${formatDisplayDate(end)}`;
+        periodSlug = `weekly-${formatDateInputValue(start)}_to_${formatDateInputValue(end)}`;
+      } else if (period === "monthly") {
+        periodLabel = date.toLocaleDateString("en-IN", {
+          month: "long",
+          year: "numeric",
+        });
+        periodSlug = `monthly-${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+      } else if (period === "yearly") {
+        periodLabel = String(date.getFullYear());
+        periodSlug = `yearly-${date.getFullYear()}`;
+      }
+
+      const transactions = getFilteredTransactions(period, date, "all");
+      downloadTransactionsCSV({
+        transactions,
+        periodLabel,
+        filename: `expense-income-report-${periodSlug}.csv`,
+      });
+    });
+  }
+
+  window.addEventListener("incomeUpdated", () => {
     renderExpenses();
   });
 }

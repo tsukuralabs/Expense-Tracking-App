@@ -3,9 +3,11 @@ import { Header } from "./components/Header.js";
 import { ExpenseOverview } from "./components/ExpenseOverview.js";
 import { ExpenseList } from "./components/ExpenseList.js";
 import { ExpenseModal } from "./components/ExpenseModal.js";
+import { IncomeModal } from "./components/IncomeModal.js";
 import { Checkout } from "./components/Checkout.js";
 import { PaymentStatus } from "./components/PaymentStatus.js";
 import { Leaderboard } from "./components/leaderboard.js";
+import { Reports } from "./components/Reports.js";
 import { Chatbot, ChatbotToggleButton } from "./components/Chatbot.js";
 
 export function Dashboard() {
@@ -34,6 +36,9 @@ export function Dashboard() {
 
                     <!-- LEADERBOARD VIEW -->
                     ${Leaderboard()}
+
+                    <!-- REPORTS VIEW (PREMIUM ONLY) -->
+                    ${Reports()}
                 </div>
             </main>
 
@@ -56,6 +61,9 @@ export function Dashboard() {
 
             <!-- EXPENSE MODAL -->
             ${ExpenseModal()}
+
+            <!-- INCOME MODAL (PREMIUM ONLY) -->
+            ${IncomeModal()}
 
             <!-- PREMIUM CHECKOUT MODAL -->
             ${Checkout()}

@@ -1,6 +1,8 @@
 import { renderExpenses } from "./ExpenseList.js";
+import { updateDateDisplay } from "./ExpenseOverview.js";
 import { BuyPremium, updateBuyPremiumUI } from "./BuyPremium.js";
 import { showExpensesView } from "./leaderboard.js";
+import { renderReports } from "./Reports.js";
 import { state, getProfileInitial } from "../../js/script.js";
 
 export { getProfileInitial };
@@ -13,6 +15,10 @@ export function updateUserHeader() {
   const profileAvatar = document.getElementById("profileAvatar");
   const proBadge = document.getElementById("proBadge");
   const leaderboardBtn = document.getElementById("leaderboardBtn");
+  const reportsNavBtn = document.getElementById("reportsNavBtn");
+  const weeklyTabBtn = document.getElementById("weeklyTabBtn");
+  const downloadExpensesBtn = document.getElementById("downloadExpensesBtn");
+  const addIncomeOverviewBtn = document.getElementById("addIncomeOverviewBtn");
 
   const initial = getProfileInitial(state.username);
   const isPremium = Boolean(state.isPremium);
@@ -34,11 +40,43 @@ export function updateUserHeader() {
     leaderboardBtn.classList.toggle("d-none", !isPremium);
   }
 
+  if (reportsNavBtn) {
+    reportsNavBtn.classList.toggle("d-none", !isPremium);
+  }
+
+  if (weeklyTabBtn) {
+    weeklyTabBtn.classList.toggle("d-none", !isPremium);
+  }
+
+  if (downloadExpensesBtn) {
+    downloadExpensesBtn.classList.toggle("d-none", !isPremium);
+  }
+
+  if (addIncomeOverviewBtn) {
+    addIncomeOverviewBtn.classList.toggle("d-none", !isPremium);
+  }
+
   if (!isPremium) {
+    if (state.currentPeriod === "weekly") {
+      state.currentPeriod = "daily";
+      document
+        .querySelectorAll("#overviewPeriodTabs .period-tab")
+        .forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.period === "daily");
+        });
+      updateDateDisplay();
+    }
     showExpensesView();
   }
 
   updateBuyPremiumUI(isPremium);
+
+  if (document.getElementById("expenseList")) {
+    renderExpenses();
+  }
+  if (isPremium && document.getElementById("reportsTableBody")) {
+    renderReports();
+  }
 }
 
 export function Header() {
