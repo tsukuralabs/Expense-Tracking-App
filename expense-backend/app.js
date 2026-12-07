@@ -1,5 +1,11 @@
 const express = require("express");
+const fs = require('fs');
+const path = require('path');
 const cors = require('cors');
+const helmet = require('helmet');
+// const compression = require('compression');
+const morgan = require('morgan');
+
 const expenseRouter = require('./src/routes/expenseRoutes');
 const userRouter = require('./src/routes/userRoutes');
 const authRouter = require('./src/routes/authRoutes');
@@ -10,7 +16,13 @@ const passwordRouter = require('./src/routes/passwordRoutes');
 
 const app = express();
 
+// create a write stream (in append mode)
+const accessLogStream = fs.createWriteStream(path.join(__dirname, 'access.log'), { flags: 'a' })
+
 app.use(cors());
+app.use(helmet());
+// app.use(compression());
+app.use(morgan('combined', { stream: accessLogStream }));
 
 const cookieParser = require("cookie-parser");
 
