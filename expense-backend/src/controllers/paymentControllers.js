@@ -1,4 +1,5 @@
 const { v4: uuidv4 } = require("uuid");
+const sequelize = require("../config/db");
 const { Order, User } = require("../models/associations");
 const {
   createOrder,
@@ -7,6 +8,7 @@ const {
 
 // Initiate Order
 const initiatePayment = async (req, res) => {
+  let t;
   try {
     const {
       orderAmount,
@@ -15,11 +17,12 @@ const initiatePayment = async (req, res) => {
       customerPhone,
       userId,
       returnUrl,
-    } = req.body;
+    } = req.body || {};
     const resolvedCustomerId = req.user?.id ?? userId ?? customerId;
 
     if (
       !orderAmount ||
+      !Number.isFinite(Number(orderAmount)) ||
       Number(orderAmount) <= 0 ||
       !resolvedCustomerId ||
       !customerPhone
@@ -31,17 +34,33 @@ const initiatePayment = async (req, res) => {
       });
     }
 
+    const orderId = uuidv4();
+    const currency = orderCurrency || "INR";
+
+    t = await sequelize.transaction();
+
     const numericUserId = Number(resolvedCustomerId);
     let linkedUserId = null;
     if (Number.isInteger(numericUserId) && numericUserId > 0) {
-      const existingUser = await User.findByPk(numericUserId);
+      const existingUser = await User.findByPk(numericUserId, {
+        transaction: t,
+        lock: t.LOCK.SHARE,
+      });
       if (existingUser) {
         linkedUserId = existingUser.id;
       }
     }
 
-    const orderId = uuidv4();
-    const currency = orderCurrency || "INR";
+    // Save pending order in DB inside transaction; rolls back if Cashfree order creation fails
+    await Order.create(
+      {
+        orderId,
+        amount: Number(orderAmount),
+        paymentStatus: "PENDING",
+        userId: linkedUserId,
+      },
+      { transaction: t },
+    );
 
     // Create order on Cashfree
     const paymentSessionId = await createOrder(
@@ -53,13 +72,7 @@ const initiatePayment = async (req, res) => {
       returnUrl || req.headers.origin,
     );
 
-    // Save pending order in DB
-    await Order.create({
-      orderId,
-      amount: Number(orderAmount),
-      paymentStatus: "PENDING",
-      userId: linkedUserId,
-    });
+    await t.commit();
 
     return res.status(200).json({
       success: true,
@@ -67,6 +80,10 @@ const initiatePayment = async (req, res) => {
       paymentSessionId,
     });
   } catch (err) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     return res.status(err.response?.status || 500).json({
       success: false,
       message: "Failed to initiate payment",
