@@ -4,45 +4,41 @@ const { Expense, User } = require("../models/associations");
 // Add a new expense
 // POST /expenses
 const addExpense = async (req, res) => {
+  let t;
   try {
-    // create a transaction.
-    const t = await sequelize.transaction();
+    const { amount, description, category, note } = req.body || {};
+    const userId = req.user?.id;
 
-    console.log('ttttttt', t);
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized.",
+      });
+    }
 
-    const { amount, description, category, note } = req.body;
-
-    const userId = req.user ? req.user?.id : req.body?.userId;
-    console.log("user id", userId);
-
-    if (!amount || !description || !category || !userId || !note) {
-      // roll back the transaction
-      await t.rollback();
-
+    if (!amount || !description || !category || !note) {
       return res.status(400).json({
         success: false,
         message: "Please provide amount, description, category, and userId.",
       });
     }
 
-    const expense = await Expense.create(
-      {
-        amount,
-        description,
-        category,
-        userId,
-        note,
-      },
-      { transaction: t },
-    );
+    const numericAmount = Number(amount);
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid positive amount.",
+      });
+    }
 
-    console.log('new expense createddddd', expense);
+    // Start transaction only after input validation passes
+    t = await sequelize.transaction();
 
+    // Lock and verify user first to preserve Consistency and Isolation (prevent lost updates)
     const user = await User.findByPk(userId, {
       transaction: t,
+      lock: t.LOCK.UPDATE,
     });
-
-    console.log('expese userrrrr', user);
 
     if (!user) {
       await t.rollback();
@@ -53,14 +49,22 @@ const addExpense = async (req, res) => {
       });
     }
 
-    const totalExpense = Number(user.totalExpense) + Number(amount);
-
-
-
-    await User.update(
-      { totalExpense: totalExpense },
-      { where: { id: userId }, transaction: t },
+    const expense = await Expense.create(
+      {
+        amount: numericAmount,
+        description,
+        category,
+        userId,
+        note,
+      },
+      { transaction: t },
     );
+
+    const totalExpense = Number(
+      (Number(user.totalExpense || 0) + numericAmount).toFixed(2),
+    );
+
+    await user.update({ totalExpense }, { transaction: t });
 
     await t.commit();
 
@@ -69,8 +73,11 @@ const addExpense = async (req, res) => {
       message: "Expense added successfully",
       expense,
     });
-
   } catch (error) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     return res.status(500).json({
       success: false,
       message: "Server error",
@@ -83,12 +90,12 @@ const addExpense = async (req, res) => {
 // GET /expenses?userId=1
 const getExpenses = async (req, res) => {
   try {
-    const userId = req.user ? req.user.id : req.query.userId;
+    const userId = req.user?.id;
 
     if (!userId) {
       return res
-        .status(400)
-        .json({ success: false, message: "User ID is required." });
+        .status(401)
+        .json({ success: false, message: "Unauthorized." });
     }
 
     const expenses = await Expense.findAll({
@@ -113,29 +120,77 @@ const getExpenses = async (req, res) => {
 // Edit / Update an existing expense
 // PUT /expenses/:id
 const updateExpense = async (req, res) => {
+  let t;
   try {
     const { id } = req.params;
-    const { amount, description, category, date } = req.body;
-    const userId = req.user
-      ? req.user.id
-      : req.query.userId || req.body?.userId;
+    const { amount, description, category, date } = req.body || {};
+    const userId = req.user?.id;
 
-    const whereClause = userId ? { id, userId } : { id };
-    const expense = await Expense.findOne({ where: whereClause });
+    if (!userId) {
+      return res
+        .status(401)
+        .json({ success: false, message: "Unauthorized." });
+    }
+
+    let numericAmount;
+    if (amount !== undefined) {
+      numericAmount = Number(amount);
+      if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide a valid positive amount.",
+        });
+      }
+    }
+
+    t = await sequelize.transaction();
+
+    const expense = await Expense.findOne({
+      where: { id, userId },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
 
     if (!expense) {
+      await t.rollback();
       return res
         .status(404)
         .json({ success: false, message: "Expense not found." });
     }
 
-    expense.amount = amount !== undefined ? amount : expense.amount;
+    const oldAmount = Number(expense.amount);
+    const updatedAmount = numericAmount !== undefined ? numericAmount : oldAmount;
+    const amountDiff = Number((updatedAmount - oldAmount).toFixed(2));
+
+    if (amountDiff !== 0 && expense.userId) {
+      const user = await User.findByPk(expense.userId, {
+        transaction: t,
+        lock: t.LOCK.UPDATE,
+      });
+
+      if (!user) {
+        await t.rollback();
+        return res.status(404).json({
+          success: false,
+          message: "User not found.",
+        });
+      }
+
+      const totalExpense = Math.max(
+        0,
+        Number((Number(user.totalExpense || 0) + amountDiff).toFixed(2)),
+      );
+      await user.update({ totalExpense }, { transaction: t });
+    }
+
+    expense.amount = updatedAmount;
     expense.description =
       description !== undefined ? description : expense.description;
     expense.category = category !== undefined ? category : expense.category;
     expense.date = date !== undefined ? date : expense.date;
 
-    await expense.save();
+    await expense.save({ transaction: t });
+    await t.commit();
 
     return res.status(200).json({
       success: true,
@@ -143,6 +198,10 @@ const updateExpense = async (req, res) => {
       expense,
     });
   } catch (error) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     return res
       .status(500)
       .json({ success: false, message: "Server error", error: error.message });
@@ -152,40 +211,24 @@ const updateExpense = async (req, res) => {
 // Delete an expense
 // DELETE /expenses/:id?userId=1
 const deleteExpense = async (req, res) => {
+  let t;
   try {
-
-    // Implementing transaction
-    const t = await sequelize.transaction();
-
     const { id } = req.params;
-    const userId = req.user
-      ? req.user.id
-      : req.query.userId || req.body?.userId;
+    const userId = req.user?.id;
 
     if (!userId) {
-
-      // rollbacking the transaction
-      await t.rollback();
-
       return res
-        .status(400)
-        .json({ success: false, message: "User ID is required." });
+        .status(401)
+        .json({ success: false, message: "Unauthorized." });
     }
 
-    const expense = await Expense.findOne({ where: { id, userId }, transaction: t, });
+    // Start transaction after validating required parameters
+    t = await sequelize.transaction();
 
-    if (!expense) {
-      await t.rollback();
-
-      return res.status(404).json({
-        success: false,
-        message: "Expense not found or unauthorized.",
-      });
-    }
-
-    // Find user within transaction
+    // Lock user first to match addExpense lock ordering and prevent lost updates
     const user = await User.findByPk(userId, {
       transaction: t,
+      lock: t.LOCK.UPDATE,
     });
 
     if (!user) {
@@ -197,16 +240,33 @@ const deleteExpense = async (req, res) => {
       });
     }
 
-    const totalExpense =
-      Number(user.totalExpense) - Number(expense.amount);
+    const expense = await Expense.findOne({
+      where: { id, userId },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    if (!expense) {
+      await t.rollback();
+
+      return res.status(404).json({
+        success: false,
+        message: "Expense not found or unauthorized.",
+      });
+    }
+
+    const totalExpense = Math.max(
+      0,
+      Number((Number(user.totalExpense || 0) - Number(expense.amount)).toFixed(2)),
+    );
 
     await expense.destroy({
       transaction: t,
     });
 
-    await User.update(
-      { totalExpense: totalExpense },
-      { where: { id: userId }, transaction: t, },
+    await user.update(
+      { totalExpense },
+      { transaction: t },
     );
 
     // Commit transaction
@@ -216,6 +276,10 @@ const deleteExpense = async (req, res) => {
       .status(200)
       .json({ success: true, message: "Expense deleted successfully", id });
   } catch (error) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     return res
       .status(500)
       .json({ success: false, message: "Server error", error: error.message });

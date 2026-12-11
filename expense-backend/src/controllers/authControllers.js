@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const { Op } = require("sequelize");
+const sequelize = require("../config/db");
 const User = require("../models/userModels");
 
 const generateToken = (id) => {
@@ -8,10 +9,11 @@ const generateToken = (id) => {
 };
 
 const signup = async (req, res) => {
+  let t;
   try {
-    const { username, email, password } = req.body;
+    const { username, email, password } = req.body || {};
 
-    // Validate the form fields
+    // Validate the form fields before starting a transaction
     if (!username || !email || !password) {
       return res.status(400).json({
         success: false,
@@ -22,34 +24,42 @@ const signup = async (req, res) => {
     const normalizedEmail = email.toLowerCase().trim();
     const normalizedUsername = username.trim();
 
-    // 2. Fix Sequelize 'where' and '[Op.or]' syntax
+    // Hash the password before acquiring a DB transaction/lock
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    t = await sequelize.transaction();
+
     const existingUser = await User.findOne({
       where: {
         [Op.or]: [{ email: normalizedEmail }, { username: normalizedUsername }],
       },
+      transaction: t,
+      lock: t.LOCK.UPDATE,
     });
 
     if (existingUser) {
+      await t.rollback();
       return res.status(409).json({
         success: false,
         message: "A user with this username or email already exists",
       });
     }
 
-    // Hash the password
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(password, salt);
+    // Create & save the user in SQL atomically
+    const newUser = await User.create(
+      {
+        username: normalizedUsername,
+        email: normalizedEmail,
+        password: hashedPassword,
+      },
+      { transaction: t },
+    );
 
-    // 3. Create & save the user in SQL
-    const newUser = await User.create({
-      username: normalizedUsername,
-      email: normalizedEmail,
-      password: hashedPassword,
-    });
+    await t.commit();
 
     const token = generateToken(newUser.id);
 
-    // 4. Use 'newUser.id' instead of '_id'
     return res.status(201).json({
       success: true,
       message: "User registered successfully.",
@@ -62,6 +72,17 @@ const signup = async (req, res) => {
       },
     });
   } catch (err) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
+    if (err.name === "SequelizeUniqueConstraintError") {
+      return res.status(409).json({
+        success: false,
+        message: "A user with this username or email already exists",
+      });
+    }
+
     console.error("Signup Error:", err);
     return res.status(500).json({
       success: false,
@@ -71,10 +92,11 @@ const signup = async (req, res) => {
 };
 
 const login = async (req, res) => {
+  let t;
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body || {};
 
-    // 1. Validate email & password
+    // 1. Validate email & password before starting a transaction
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -84,7 +106,7 @@ const login = async (req, res) => {
 
     const normalizedEmail = email.toLowerCase().trim();
 
-    // 2. Find user by email
+    // 2. Find user by email and verify password outside the write lock
     const user = await User.findOne({
       where: { email: normalizedEmail },
     });
@@ -96,7 +118,6 @@ const login = async (req, res) => {
       });
     }
 
-    // 3. Compare provided password with stored hash
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {
@@ -106,24 +127,44 @@ const login = async (req, res) => {
       });
     }
 
-    // 4. Update isLoggedIn status in MySQL
-    await user.update({ isLoggedIn: true });
+    // 3. Lock user row and update isLoggedIn inside a transaction
+    t = await sequelize.transaction();
 
-    const token = generateToken(user.id);
+    const lockedUser = await User.findByPk(user.id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    if (!lockedUser) {
+      await t.rollback();
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    await lockedUser.update({ isLoggedIn: true }, { transaction: t });
+    await t.commit();
+
+    const token = generateToken(lockedUser.id);
 
     return res.status(200).json({
       success: true,
       message: "User logged in successfully.",
       token,
       user: {
-        id: user.id,
-        username: user.username,
-        email: user.email,
-        isLoggedIn: user.isLoggedIn,
-        isPremium: Boolean(user.isPremium),
+        id: lockedUser.id,
+        username: lockedUser.username,
+        email: lockedUser.email,
+        isLoggedIn: lockedUser.isLoggedIn,
+        isPremium: Boolean(lockedUser.isPremium),
       },
     });
   } catch (err) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     console.error("Login Error:", err);
     return res.status(500).json({
       success: false,
@@ -133,10 +174,11 @@ const login = async (req, res) => {
 };
 
 const logout = async (req, res) => {
+  let t;
   try {
-    const { id } = req.body;
+    const { id } = req.body || {};
 
-    // Validate the user ID
+    // Validate the user ID before starting a transaction
     if (!id) {
       return res.status(400).json({
         success: false,
@@ -144,10 +186,16 @@ const logout = async (req, res) => {
       });
     }
 
-    // Find the user in MySQL by primary key
-    const user = await User.findByPk(id);
+    t = await sequelize.transaction();
+
+    // Lock the user row in MySQL so concurrent logout requests are serialized
+    const user = await User.findByPk(id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
 
     if (!user) {
+      await t.rollback();
       return res.status(404).json({
         success: false,
         message: "User not found",
@@ -156,14 +204,16 @@ const logout = async (req, res) => {
 
     // Check if the user is already logged out
     if (!user.isLoggedIn) {
+      await t.rollback();
       return res.status(400).json({
         success: false,
         message: "User is already logged out",
       });
     }
 
-    // Update isLoggedIn status in MySQL
-    await user.update({ isLoggedIn: false });
+    // Update isLoggedIn status in MySQL atomically
+    await user.update({ isLoggedIn: false }, { transaction: t });
+    await t.commit();
 
     return res.status(200).json({
       success: true,
@@ -177,6 +227,10 @@ const logout = async (req, res) => {
       },
     });
   } catch (err) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     console.error("Logout Error:", err);
     return res.status(500).json({
       success: false,

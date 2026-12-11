@@ -1,4 +1,5 @@
-const { v4: uuidv4, v4 } = require("uuid");
+const { v4 } = require("uuid");
+const sequelize = require("../config/db");
 const { User, ForgotPassword } = require("../models/associations");
 
 const bcrypt = require('bcryptjs');
@@ -14,10 +15,11 @@ apiKey.apiKey = process.env.FORGET_PASSWORD_BREVO_API_KEY;
 const apiInstance = new SibApiV3Sdk.TransactionalEmailsApi();
 
 const forgotPassword = async (req, res) => {
+  let t;
   try {
-    const { email } = req.body;
+    const { email } = req.body || {};
 
-    // Validate email
+    // Validate email before starting a transaction
     if (!email) {
       return res.status(400).json({
         success: false,
@@ -34,11 +36,16 @@ const forgotPassword = async (req, res) => {
       });
     }
 
+    t = await sequelize.transaction();
+
     const user = await User.findOne({
       where: { email },
+      transaction: t,
+      lock: t.LOCK.SHARE,
     });
 
     if (!user) {
+      await t.rollback();
       return res.status(404).json({
         message: "User with this email not exist",
       });
@@ -46,16 +53,19 @@ const forgotPassword = async (req, res) => {
 
     const resetId = v4();
 
-    await ForgotPassword.create({
-      id: resetId,
-      userId: user.id,
-      isactive: true,
-      expiresAt: new Date(Date.now() + 15 * 60 * 1000),
-    });
+    await ForgotPassword.create(
+      {
+        id: resetId,
+        userId: user.id,
+        isactive: true,
+        expiresAt: new Date(Date.now() + 15 * 60 * 1000),
+      },
+      { transaction: t },
+    );
 
-    const FRONTEND_URL = process.env.FRONTEND_URL;
+    const FRONTEND_URL = String(process.env.FRONTEND_URL || "").replace(/\/+$/, "");
 
-    const resetUrl = `${FRONTEND_URL}/resetpassword.html?id=${resetId}`;
+    const resetUrl = `${FRONTEND_URL}/?id=${resetId}`;
 
     // Prepare email
     const sendSmtpEmail = new SibApiV3Sdk.SendSmtpEmail();
@@ -66,7 +76,7 @@ const forgotPassword = async (req, res) => {
             <html>
                 <body>
                     <h2>Password Reset Request</h2>
-                    <p>Hello ${user.name || "User"}</p>
+                    <p>Hello ${user.username || user.name || "User"}</p>
                     <p>
                         We received a request to reset your password.
                     </p>
@@ -102,8 +112,10 @@ const forgotPassword = async (req, res) => {
       },
     ];
 
-    // Send email through Brevo
+    // Send email through Brevo; if this fails, the ForgotPassword row is rolled back
     const response = await apiInstance.sendTransacEmail(sendSmtpEmail);
+
+    await t.commit();
 
     return res.status(200).json({
       success: true,
@@ -113,6 +125,10 @@ const forgotPassword = async (req, res) => {
       },
     });
   } catch (error) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     console.error("Forgot Password Error:", error);
 
     return res.status(500).json({
@@ -123,9 +139,10 @@ const forgotPassword = async (req, res) => {
 };
 
 const resetPassword = async (req, res) => {
+  let t;
   try {
     const { id } = req.params;
-    const { password } = req.body;
+    const { password } = req.body || {};
 
     if (!password) {
       return res.status(400).json({
@@ -134,9 +151,19 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    const resetLink = await ForgotPassword.findByPk(id);
+    // Hash password before acquiring row locks
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    t = await sequelize.transaction();
+
+    // Lock the reset link row so concurrent requests cannot reuse a single-use token
+    const resetLink = await ForgotPassword.findByPk(id, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
 
     if (!resetLink || !resetLink.isactive) {
+      await t.rollback();
       return res.status(400).json({
         success: false,
         message: "Invalid or already used reset link",
@@ -144,7 +171,8 @@ const resetPassword = async (req, res) => {
     }
 
     if (new Date() > new Date(resetLink.expiresAt)) {
-      await resetLink.update({ isactive: false });
+      await resetLink.update({ isactive: false }, { transaction: t });
+      await t.commit();
 
       return res.status(400).json({
         success: false,
@@ -152,16 +180,23 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const user = await User.findByPk(resetLink.userId, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
 
-    await User.update(
-      { password: hashedPassword },
-      {
-        where: { id: resetLink.userId },
-      }
-    );
+    if (!user) {
+      await t.rollback();
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
 
-    await resetLink.update({ isactive: false });
+    await user.update({ password: hashedPassword }, { transaction: t });
+    await resetLink.update({ isactive: false }, { transaction: t });
+
+    await t.commit();
 
     return res.status(200).json({
       success: true,
@@ -169,6 +204,10 @@ const resetPassword = async (req, res) => {
     });
 
   } catch (error) {
+    if (t && !t.finished) {
+      await t.rollback();
+    }
+
     console.error("Reset Password Error:", error);
 
     return res.status(500).json({
