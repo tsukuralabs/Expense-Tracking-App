@@ -145,6 +145,20 @@ const updateExpense = async (req, res) => {
 
     t = await sequelize.transaction();
 
+    // Lock user first to match addExpense and deleteExpense lock ordering and prevent deadlocks
+    const user = await User.findByPk(userId, {
+      transaction: t,
+      lock: t.LOCK.UPDATE,
+    });
+
+    if (!user) {
+      await t.rollback();
+      return res.status(404).json({
+        success: false,
+        message: "User not found.",
+      });
+    }
+
     const expense = await Expense.findOne({
       where: { id, userId },
       transaction: t,
@@ -162,20 +176,7 @@ const updateExpense = async (req, res) => {
     const updatedAmount = numericAmount !== undefined ? numericAmount : oldAmount;
     const amountDiff = Number((updatedAmount - oldAmount).toFixed(2));
 
-    if (amountDiff !== 0 && expense.userId) {
-      const user = await User.findByPk(expense.userId, {
-        transaction: t,
-        lock: t.LOCK.UPDATE,
-      });
-
-      if (!user) {
-        await t.rollback();
-        return res.status(404).json({
-          success: false,
-          message: "User not found.",
-        });
-      }
-
+    if (amountDiff !== 0) {
       const totalExpense = Math.max(
         0,
         Number((Number(user.totalExpense || 0) + amountDiff).toFixed(2)),
