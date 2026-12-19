@@ -13,4 +13,5 @@ export const ENDPOINTS = {
   PAYMENT_VERIFY: (orderId) => `${API_URL}/payment/verify/${orderId}`,
   LEADERBOARD: `${API_URL}/premium/showLeaderboard`,
   GEMINI_ASK: `${API_URL}/gemini/ask`,
+  GEMINI_SUGGEST_CATEGORY: `${API_URL}/gemini/suggest-category`,
 };

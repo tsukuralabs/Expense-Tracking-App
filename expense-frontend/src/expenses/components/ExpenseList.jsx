@@ -27,10 +27,15 @@ const CATEGORY_DETAILS = {
 };
 
 function getCategoryDetails(category) {
-  return (
-    CATEGORY_DETAILS[String(category || "").toLowerCase()] ||
-    CATEGORY_DETAILS.other
-  );
+  const raw = String(category || "").trim();
+  const matched = CATEGORY_DETAILS[raw.toLowerCase()];
+  if (matched) return matched;
+
+  return {
+    icon: "bi-tag",
+    className: "category-other",
+    name: raw || "Other",
+  };
 }
 
 export function ExpenseList() {

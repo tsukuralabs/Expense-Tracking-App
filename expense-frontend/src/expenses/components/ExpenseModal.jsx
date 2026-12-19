@@ -1,19 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Modal from "react-bootstrap/Modal";
-import { useSaveExpense } from "../../customHooks/useExpensesApi";
+import {
+  useSaveExpense,
+  useSuggestCategory,
+} from "../../customHooks/useExpensesApi";
 import { useApp } from "../../context/AppContext";
-
-const EXPENSE_CATEGORIES = [
-  { value: "fuel", label: "Fuel" },
-  { value: "food", label: "Food" },
-  { value: "Movie", label: "Movie" },
-  { value: "electricity", label: "Electricity" },
-  { value: "other", label: "Other" },
-];
 
 export function ExpenseModal() {
   const {
     userId,
+    expenses,
     expenseModalOpen,
     editingExpense,
     closeExpenseModal,
@@ -21,32 +17,100 @@ export function ExpenseModal() {
   } = useApp();
 
   const { createExpense, editExpense, loading: isSubmitting } = useSaveExpense();
+  const { suggestCategory, loading: isSuggesting } = useSuggestCategory();
 
   const [amount, setAmount] = useState("");
   const [description, setDescription] = useState("");
-  const [category, setCategory] = useState("fuel");
+  const [category, setCategory] = useState("");
   const [note, setNote] = useState("");
+  const [categoryManuallyEdited, setCategoryManuallyEdited] = useState(false);
+  const [suggestedLabel, setSuggestedLabel] = useState(null);
+
+  const lastSuggestedDescriptionRef = useRef("");
 
   const isEditing = Boolean(editingExpense);
+
+  const recentCategories = useMemo(() => {
+    const seen = new Set();
+    const list = [];
+    for (const item of expenses || []) {
+      const name = String(item?.category || "").trim();
+      const key = name.toLowerCase();
+      if (name && !seen.has(key)) {
+        seen.add(key);
+        list.push(name);
+      }
+    }
+    return list;
+  }, [expenses]);
 
   useEffect(() => {
     if (expenseModalOpen && editingExpense) {
       setAmount(String(editingExpense.amount ?? ""));
       setDescription(editingExpense.description ?? "");
-      const matchingOption = EXPENSE_CATEGORIES.find(
-        (opt) =>
-          opt.value.toLowerCase() ===
-          String(editingExpense.category || "").toLowerCase(),
-      );
-      setCategory(matchingOption ? matchingOption.value : "other");
+      setCategory(String(editingExpense.category || "").trim());
       setNote(editingExpense.note ?? "");
+      setCategoryManuallyEdited(true);
+      setSuggestedLabel(null);
+      lastSuggestedDescriptionRef.current = "";
     } else if (expenseModalOpen) {
       setAmount("");
       setDescription("");
-      setCategory("fuel");
+      setCategory("");
       setNote("");
+      setCategoryManuallyEdited(false);
+      setSuggestedLabel(null);
+      lastSuggestedDescriptionRef.current = "";
     }
   }, [expenseModalOpen, editingExpense]);
+
+  useEffect(() => {
+    if (!expenseModalOpen || isEditing || categoryManuallyEdited) {
+      return undefined;
+    }
+
+    const trimmed = description.trim();
+    if (trimmed.length < 3) {
+      setSuggestedLabel(null);
+      lastSuggestedDescriptionRef.current = "";
+      return undefined;
+    }
+
+    if (trimmed === lastSuggestedDescriptionRef.current) {
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        const predicted = await suggestCategory(trimmed, controller.signal);
+        if (controller.signal.aborted) return;
+
+        const cleanCategory = String(predicted || "").trim();
+        if (cleanCategory) {
+          setCategory(cleanCategory);
+          setSuggestedLabel(cleanCategory);
+          lastSuggestedDescriptionRef.current = trimmed;
+        }
+      } catch (err) {
+        if (err?.name === "CanceledError" || err?.code === "ERR_CANCELED") {
+          return;
+        }
+        console.error("Category suggestion failed:", err);
+      }
+    }, 450);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [
+    expenseModalOpen,
+    isEditing,
+    categoryManuallyEdited,
+    description,
+    suggestCategory,
+  ]);
 
   const handleClose = () => {
     if (isSubmitting) return;
@@ -58,16 +122,17 @@ export function ExpenseModal() {
     if (isSubmitting) return;
 
     const trimmedDescription = description.trim();
+    const trimmedCategory = category.trim();
     const trimmedNote = note.trim();
-    if (!trimmedDescription || !trimmedNote) {
-      alert("Please fill in description and note.");
+    if (!trimmedDescription || !trimmedCategory || !trimmedNote) {
+      alert("Please fill in description, category, and note.");
       return;
     }
 
     const expenseData = {
       amount,
       description: trimmedDescription,
-      category,
+      category: trimmedCategory,
       note: trimmedNote,
       userId,
     };
@@ -126,7 +191,7 @@ export function ExpenseModal() {
               type="text"
               className="form-control"
               id="expenseDescription"
-              placeholder="e.g. Grocery shopping"
+              placeholder="e.g. Go for gokarting, Lunch at Domino's"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               required
@@ -134,22 +199,45 @@ export function ExpenseModal() {
           </div>
 
           <div className="mb-3">
-            <label htmlFor="expenseCategory" className="form-label">
-              Category
-            </label>
-            <select
-              className="form-select"
+            <div className="d-flex justify-content-between align-items-center mb-1">
+              <label htmlFor="expenseCategory" className="form-label mb-0">
+                Category
+              </label>
+              {isSuggesting && (
+                <span className="text-muted small">
+                  <i className="bi bi-stars me-1" />
+                  Generating...
+                </span>
+              )}
+              {!isSuggesting && suggestedLabel && (
+                <span className="badge bg-light text-primary border">
+                  <i className="bi bi-stars me-1" />
+                  AI: {suggestedLabel}
+                </span>
+              )}
+            </div>
+            <input
+              type="text"
+              className="form-control"
               id="expenseCategory"
+              list="expenseCategoryHistory"
+              placeholder="Auto-generated from description, or type category"
               value={category}
-              onChange={(e) => setCategory(e.target.value)}
+              onChange={(e) => {
+                const nextValue = e.target.value;
+                setCategory(nextValue);
+                setCategoryManuallyEdited(Boolean(nextValue.trim()));
+                setSuggestedLabel(null);
+              }}
               required
-            >
-              {EXPENSE_CATEGORIES.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+            />
+            {recentCategories.length > 0 && (
+              <datalist id="expenseCategoryHistory">
+                {recentCategories.map((cat) => (
+                  <option key={cat} value={cat} />
+                ))}
+              </datalist>
+            )}
           </div>
 
           <div className="mb-3">

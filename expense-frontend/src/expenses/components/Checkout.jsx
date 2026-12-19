@@ -1,3 +1,4 @@
+import { load } from "@cashfreepayments/cashfree-js";
 import { useState } from "react";
 import Modal from "react-bootstrap/Modal";
 import { useInitiatePayment } from "../../customHooks/usePaymentApi";
@@ -25,14 +26,13 @@ export function Checkout() {
       return;
     }
 
-    if (typeof window.Cashfree !== "function") {
-      alert("Cashfree SDK failed to load. Please refresh and try again.");
-      return;
-    }
-
-    const cashfree = window.Cashfree({ mode: "sandbox" });
-
     try {
+      const cashfree = await load({ mode: "sandbox" });
+      if (!cashfree) {
+        alert("Cashfree SDK failed to load. Please refresh and try again.");
+        return;
+      }
+
       const data = await initiatePaymentOrder({
         orderAmount: PREMIUM_AMOUNT,
         customerId: userId ? String(userId) : "cust_001",

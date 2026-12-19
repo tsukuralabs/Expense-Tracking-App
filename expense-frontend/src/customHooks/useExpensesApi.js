@@ -86,3 +86,23 @@ export function useDeleteExpense() {
 
   return { removeExpense, loading, error };
 }
+
+export function useSuggestCategory() {
+  const [loading, setLoading] = useState(false);
+
+  const suggestCategory = useCallback(async (description, signal) => {
+    setLoading(true);
+    try {
+      const response = await httpClient.post(
+        ENDPOINTS.GEMINI_SUGGEST_CATEGORY,
+        { description },
+        { signal },
+      );
+      return response.data?.category || null;
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  return { suggestCategory, loading };
+}

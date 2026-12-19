@@ -15,16 +15,16 @@ const askGemini = async (req, res) => {
 
     console.log('gemini reply:', reply);
 
-    res.status(200).json({ 
-        success: true,
-        message: reply 
+    res.status(200).json({
+      success: true,
+      message: reply
     });
 
   } catch (error) {
     return res.status(500).json({
-        success: false,
-        message: 'Failed to generate an response from Gemini',
-        error: error.message,
+      success: false,
+      message: 'Failed to generate an response from Gemini',
+      error: error.message,
     });
   }
 };
